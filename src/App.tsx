@@ -4,20 +4,23 @@ import UpsDigital from "./components/UpsDigital";
 import Questionnaire from "./components/Questionnaire";
 import Login from "./components/Login";
 import Portal from "./components/Portal";
+import AccessGate from "./components/AccessGate";
 import "./App.css";
 import "./components/Flow.css";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <AccessGate>
+      <BrowserRouter>
+        <Routes>
         <Route path="/" element={<GoogleHome />} />
         <Route path="/search" element={<GoogleResults />} />
         <Route path="/ups-digital" element={<UpsDigital />} />
         <Route path="/questionnaire" element={<Questionnaire />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/portal" element={<Portal />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="/portal" element={<Portal />} />
+        </Routes>
+      </BrowserRouter>
+    </AccessGate>
   );
 }
