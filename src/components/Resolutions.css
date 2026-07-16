@@ -435,16 +435,15 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border: 1px solid var(--outline);
+  border: none;
   border-radius: 10px;
   background: var(--container-white);
   text-align: left;
   cursor: pointer;
-  transition: box-shadow 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+  transition: box-shadow 0.15s ease, transform 0.12s ease;
 }
 .kanban-card:hover {
   box-shadow: var(--card-shadow);
-  border-color: var(--blue-150);
   transform: translateY(-1px);
 }
 .kanban-card__top {
@@ -560,7 +559,7 @@
 .res-drawer__tabs {
   flex-shrink: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 20px;
   padding: 12px 24px 0;
   border-bottom: 1px solid var(--gray-100);
@@ -687,7 +686,7 @@
 }
 .res-action {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--outline);
@@ -708,7 +707,6 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  margin-top: 1px;
   border: 2px solid var(--outline);
   border-radius: 6px;
   display: flex;

@@ -439,11 +439,6 @@ function ResolutionDrawer({
 
         <div className="res-drawer__ref">
           <span>Resolution Request #{res.orderId}</span>
-          {tab === "actions" && (
-            <span className="res-progress-pill">
-              {done}/{total} complete
-            </span>
-          )}
         </div>
 
         <div className="res-drawer__body">
@@ -500,7 +495,7 @@ function ResolutionDrawer({
             Cancel
           </button>
           <button className="res-btn res-btn--primary" disabled={!allDone}>
-            {allDone ? "Complete Resolution" : `Complete Resolution (${done}/${total})`}
+            {allDone ? "Complete" : `Complete (${done}/${total})`}
             <ChevronRight size={14} />
           </button>
         </footer>

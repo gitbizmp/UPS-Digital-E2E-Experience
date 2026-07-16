@@ -297,7 +297,7 @@ function BillingTab() {
             </div>
           </div>
           <button className="billing-cta" type="button">
-            Manage Payment Methods
+            Manage
             <ChevronRight size={16} />
           </button>
         </section>

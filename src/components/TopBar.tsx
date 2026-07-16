@@ -13,7 +13,7 @@ function AppBadge({ bg, children }: { bg: string; children: React.ReactNode }) {
 }
 
 const StoreOpsIcon = () => (
-  <AppBadge bg="linear-gradient(135deg, #1a4b8c 0%, #2e6fc7 100%)">
+  <AppBadge bg="linear-gradient(135deg, #0f9d8c 0%, #2fc9a5 100%)">
     <path d="M4 5h16l-1 3.2a2.6 2.6 0 0 1-5.2 0 2.6 2.6 0 0 1-5.2 0L4 5Z" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
     <path d="M5.2 9v9a1 1 0 0 0 1 1h11.6a1 1 0 0 0 1-1V9" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
     <path d="M10 19v-4.5h4V19" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
@@ -21,14 +21,14 @@ const StoreOpsIcon = () => (
 );
 
 const LynkUpIcon = () => (
-  <AppBadge bg="linear-gradient(135deg, #6a3fd6 0%, #9b6bff 100%)">
+  <AppBadge bg="linear-gradient(135deg, #1a4b8c 0%, #2e6fc7 100%)">
     <path d="M10 14a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L11.2 7.8" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M14 10a3.5 3.5 0 0 0-5 0l-2.5 2.5a3.5 3.5 0 0 0 5 5l1.3-1.3" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </AppBadge>
 );
 
 const ControlTowerIcon = () => (
-  <AppBadge bg="linear-gradient(135deg, #0f9d8c 0%, #2fc9a5 100%)">
+  <AppBadge bg="linear-gradient(135deg, #7a4a24 0%, #a9713c 100%)">
     <path d="M9 21l1-9h4l1 9" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
     <path d="M9.4 15h5.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
     <path d="M7 8.5 12 6l5 2.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -37,7 +37,7 @@ const ControlTowerIcon = () => (
 );
 
 const DevPortalIcon = () => (
-  <AppBadge bg="linear-gradient(135deg, #33415c 0%, #5a6b8c 100%)">
+  <AppBadge bg="linear-gradient(135deg, #c8901f 0%, #f0b840 100%)">
     <path d="m9 8-4 4 4 4M15 8l4 4-4 4" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </AppBadge>
 );
