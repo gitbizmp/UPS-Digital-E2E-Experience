@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
-  ShieldCheckIcon,
   MoreVertIcon,
   UnfoldMoreIcon,
   SearchIcon,
@@ -11,9 +10,16 @@ import {
   ChevronRight,
   ChevronLeft,
   AssignmentIcon,
-  TrackingIcon,
+  ConversionPathIcon,
+  WarningTriangleIcon,
+  ShieldIcon,
+  LabelIcon,
+  ChatIcon,
 } from "./icons";
+import isCoverageOn from "../assets/insureshield/is coverage on.png";
+import { FileAClaimDrawer } from "./Orders";
 import "./Claims.css";
+import "./Orders.css";
 
 /* ---------------------------------- Data types --------------------------------- */
 type ShipStatus = "delivered" | "transit" | "exception" | "pending";
@@ -203,6 +209,109 @@ const shipments: Shipment[] = [
       { label: "Order Confirmed", time: "Feb 16, 9:47 AM EST" },
     ],
   },
+  {
+    tracking: "1Z999AA10123456791",
+    shipDate: "Feb 15, 2026",
+    destination: "Phoenix, AZ 85004",
+    value: "$205.75",
+    carrier: "UPS Ground",
+    status: "delivered",
+    protection: {
+      insured: "$205.75",
+      policyNo: "IS-4429020",
+      premium: "$2.85",
+      deductible: "$0.00",
+      coverage: "InsureShield® Connect",
+    },
+    history: [
+      { label: "Delivered", time: "Feb 19, 12:44 PM MST" },
+      { label: "Out for Delivery", time: "Feb 19, 7:22 AM MST" },
+      { label: "Departed Origin", time: "Feb 15, 6:10 PM EST" },
+      { label: "Order Confirmed", time: "Feb 15, 8:58 AM EST" },
+    ],
+  },
+  {
+    tracking: "1Z999AA10123456792",
+    shipDate: "Feb 14, 2026",
+    destination: "Nashville, TN 37201",
+    value: "$88.40",
+    carrier: "UPS 2nd Day Air",
+    status: "transit",
+    protection: {
+      insured: "$88.40",
+      policyNo: "IS-4429021",
+      premium: "$1.25",
+      deductible: "$0.00",
+      coverage: "InsureShield® Connect",
+    },
+    history: [
+      { label: "In Transit", time: "Feb 16, 5:03 AM CST" },
+      { label: "Departed Origin", time: "Feb 14, 7:48 PM EST" },
+      { label: "Order Confirmed", time: "Feb 14, 10:19 AM EST" },
+    ],
+  },
+  {
+    tracking: "1Z999AA10123456793",
+    shipDate: "Feb 13, 2026",
+    destination: "Atlanta, GA 30303",
+    value: "$675.00",
+    carrier: "UPS Next Day Air",
+    status: "delivered",
+    protection: {
+      insured: "$675.00",
+      policyNo: "IS-4429022",
+      premium: "$9.30",
+      deductible: "$0.00",
+      coverage: "InsureShield® Connect",
+    },
+    history: [
+      { label: "Delivered", time: "Feb 14, 10:26 AM EST" },
+      { label: "Out for Delivery", time: "Feb 14, 6:35 AM EST" },
+      { label: "Departed Origin", time: "Feb 13, 8:05 PM EST" },
+      { label: "Order Confirmed", time: "Feb 13, 11:40 AM EST" },
+    ],
+  },
+  {
+    tracking: "1Z999AA10123456794",
+    shipDate: "Feb 12, 2026",
+    destination: "San Diego, CA 92101",
+    value: "$1,050.00",
+    carrier: "UPS Ground",
+    status: "exception",
+    protection: {
+      insured: "$1,050.00",
+      policyNo: "IS-4429023",
+      premium: "$14.40",
+      deductible: "$25.00",
+      coverage: "InsureShield® Connect",
+    },
+    history: [
+      { label: "Delivery Exception", time: "Feb 16, 3:31 PM PST", alert: true },
+      { label: "Arrived at Facility", time: "Feb 15, 10:12 PM PST" },
+      { label: "Departed Origin", time: "Feb 12, 6:50 PM EST" },
+      { label: "Order Confirmed", time: "Feb 12, 9:14 AM EST" },
+    ],
+  },
+  {
+    tracking: "1Z999AA10123456795",
+    shipDate: "Feb 11, 2026",
+    destination: "Minneapolis, MN 55401",
+    value: "$134.20",
+    carrier: "UPS Ground",
+    status: "pending",
+    protection: {
+      insured: "$134.20",
+      policyNo: "IS-4429024",
+      premium: "$1.85",
+      deductible: "$0.00",
+      coverage: "InsureShield® Connect",
+    },
+    history: [
+      { label: "Awaiting Pickup", time: "Feb 11, 4:02 PM EST" },
+      { label: "Label Created", time: "Feb 11, 3:41 PM EST" },
+      { label: "Order Confirmed", time: "Feb 11, 3:20 PM EST" },
+    ],
+  },
 ];
 
 /* --------------------------------- Stat cards ---------------------------------- */
@@ -290,13 +399,38 @@ const columns = ["Tracking No.", "Ship Date", "Destination", "Status"];
 function ShipmentsTable({
   selected,
   onSelect,
+  onFileClaim,
 }: {
   selected: number;
   onSelect: (i: number) => void;
+  onFileClaim: (shipment: Shipment) => void;
 }) {
+  const [menuRow, setMenuRow] = useState<number | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (menuRow === null) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuRow(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuRow(null);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuRow]);
+
   return (
     <div className="claims-table" role="table">
       <div className="claims-row claims-row--head" role="row">
+        <span className="claims-cell claims-cell--dot" />
         <span className="claims-cell claims-cell--shield" />
         {columns.map((c) => (
           <span className="claims-cell claims-cell--head" role="columnheader" key={c}>
@@ -321,8 +455,9 @@ function ShipmentsTable({
             }
           }}
         >
+          <span className="claims-cell claims-cell--dot" />
           <span className="claims-cell claims-cell--shield">
-            <ShieldCheckIcon size={20} className="claims-shield" />
+            <img src={isCoverageOn} alt="Covered" className="coverage-badge" />
           </span>
           <span className="claims-cell claims-cell--strong">{s.tracking}</span>
           <span className="claims-cell">{s.shipDate}</span>
@@ -333,13 +468,75 @@ function ShipmentsTable({
             </span>
           </span>
           <span className="claims-cell claims-cell--more">
-            <button
-              className="icon-btn"
-              aria-label="More actions"
-              onClick={(e) => e.stopPropagation()}
+            <div
+              className="orders-menu-anchor"
+              ref={menuRow === i ? menuRef : undefined}
             >
-              <MoreVertIcon size={20} />
-            </button>
+              <button
+                className="icon-btn"
+                aria-label="More actions"
+                aria-haspopup="menu"
+                aria-expanded={menuRow === i}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (menuRow === i) {
+                    setMenuRow(null);
+                    return;
+                  }
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setMenuPos({
+                    top: rect.bottom + 4,
+                    right: window.innerWidth - rect.right,
+                  });
+                  setMenuRow(i);
+                }}
+              >
+                <MoreVertIcon size={20} />
+              </button>
+
+              {menuRow === i && menuPos && (
+                <div
+                  className="orders-menu"
+                  role="menu"
+                  style={{ top: menuPos.top, right: menuPos.right }}
+                >
+                  <button
+                    className="orders-menu__item"
+                    role="menuitem"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenuRow(null);
+                    }}
+                  >
+                    <LabelIcon size={20} />
+                    Create Label
+                  </button>
+                  <button
+                    className="orders-menu__item"
+                    role="menuitem"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenuRow(null);
+                      onFileClaim(s);
+                    }}
+                  >
+                    <ShieldIcon size={20} />
+                    File A Claim
+                  </button>
+                  <button
+                    className="orders-menu__item"
+                    role="menuitem"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenuRow(null);
+                    }}
+                  >
+                    <ChatIcon size={20} />
+                    Contact Customer
+                  </button>
+                </div>
+              )}
+            </div>
           </span>
         </div>
       ))}
@@ -360,10 +557,6 @@ function KeyValue({ label, value }: { label: string; value: string }) {
 function ShipmentDetail({ shipment }: { shipment: Shipment }) {
   return (
     <aside className="claim-detail">
-      <div className="claim-detail__tabs">
-        <button className="claim-tab claim-tab--active">Overview</button>
-      </div>
-
       <div className="claim-detail__body">
         <section className="detail-section">
           <div className="detail-section__head">
@@ -381,21 +574,25 @@ function ShipmentDetail({ shipment }: { shipment: Shipment }) {
 
         <section className="detail-section">
           <div className="detail-section__head">
-            <TrackingIcon size={16} />
+            <ConversionPathIcon size={16} />
             <span>Tracking History</span>
           </div>
-          <ol className="detail-timeline">
+          <ol className="track-history">
             {shipment.history.map((e, i) => (
-              <li
-                className={`detail-timeline__item${
-                  e.alert ? " detail-timeline__item--alert" : ""
-                }`}
-                key={`${e.label}-${i}`}
-              >
-                <span className="detail-timeline__marker" />
-                <div className="detail-timeline__content">
-                  <span className="detail-timeline__label">{e.label}</span>
-                  <span className="detail-timeline__time">{e.time}</span>
+              <li className="track-step" key={`${e.label}-${i}`}>
+                <div className="track-step__rail">
+                  {e.alert ? (
+                    <WarningTriangleIcon size={16} className="track-step__lost" />
+                  ) : (
+                    <span className="track-step__dot" aria-hidden />
+                  )}
+                  {i < shipment.history.length - 1 && (
+                    <span className="track-step__line" aria-hidden />
+                  )}
+                </div>
+                <div className="track-step__body">
+                  <p className="track-step__label">{e.label}</p>
+                  <p className="track-step__time">{e.time}</p>
                 </div>
               </li>
             ))}
@@ -409,6 +606,7 @@ function ShipmentDetail({ shipment }: { shipment: Shipment }) {
 /* -------------------------------- Shipments page ------------------------------- */
 export default function Shipments() {
   const [selected, setSelected] = useState(0);
+  const [claimShipment, setClaimShipment] = useState<Shipment | null>(null);
 
   return (
     <main className="claims">
@@ -451,11 +649,22 @@ export default function Shipments() {
             </div>
           </div>
 
-          <ShipmentsTable selected={selected} onSelect={setSelected} />
+          <ShipmentsTable
+            selected={selected}
+            onSelect={setSelected}
+            onFileClaim={setClaimShipment}
+          />
         </div>
 
-        <ShipmentDetail shipment={shipments[selected]} />
+        {!claimShipment && <ShipmentDetail shipment={shipments[selected]} />}
       </div>
+
+      {claimShipment && (
+        <FileAClaimDrawer
+          claimRef={claimShipment.tracking}
+          onClose={() => setClaimShipment(null)}
+        />
+      )}
     </main>
   );
 }

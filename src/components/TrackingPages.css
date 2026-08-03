@@ -397,6 +397,9 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
 }
 .tp-preview__caption {
   margin: 0;

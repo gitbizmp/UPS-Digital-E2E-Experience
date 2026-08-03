@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 
 /* ---------- Icons (18x18, teal-filled to match production) ---------- */
@@ -42,7 +42,7 @@ type LeadField = {
   placeholder?: string;
   required?: boolean;
   type?: string;
-  icon: () => JSX.Element;
+  icon: () => ReactElement;
   error: string;
 };
 const LEAD_FIELDS: LeadField[] = [
@@ -295,6 +295,13 @@ export default function Questionnaire() {
     }
   }, [answered, phase]);
 
+  // Start the recommendation page at the top.
+  useEffect(() => {
+    if (phase === "rec") {
+      window.scrollTo(0, 0);
+    }
+  }, [phase]);
+
   const leadValid = !!(lead.company.trim() && lead.contact.trim() && lead.email.trim());
 
   // Progress value (0-100) drives the clip-path gradient reveal.
@@ -407,9 +414,6 @@ export default function Questionnaire() {
         {phase === "wizard" && (
           <section className="qwizard">
             <h2 className="qwizard__title">Let's find the right fit for your business</h2>
-            <p className="qwizard__sub">
-              Answer a few quick questions so we can recommend the most appropriate solution.
-            </p>
 
             <div className="qwizard__questions">
               {QUESTIONS.slice(0, answered).map((q, i) => {

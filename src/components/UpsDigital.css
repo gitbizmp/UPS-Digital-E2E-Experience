@@ -94,6 +94,14 @@
   background: rgba(63, 162, 157, 0.12);
 }
 
+/* Hero secondary CTA override */
+.isd-btn--hero-white,
+.isd-btn--hero-white:hover {
+  background: #ffffff;
+  border-color: var(--isd-teal);
+  color: var(--isd-teal);
+}
+
 /* ================================================================= Nav */
 .isd-nav {
   position: absolute;
@@ -364,7 +372,7 @@
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.2px;
-  text-transform: uppercase;
+  text-transform: none;
   color: rgba(255, 255, 255, 0.9);
   margin: 0 0 20px;
 }
@@ -1033,7 +1041,7 @@
   font-family: "Roboto", sans-serif;
   font-weight: 700;
   font-size: 11px;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.06em;
   color: var(--isd-ink);
   margin-right: 6px;
@@ -1216,6 +1224,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  cursor: pointer;
   transition: box-shadow 0.25s ease, transform 0.25s ease,
     border-color 0.25s ease;
 }

@@ -16,10 +16,10 @@
 }
 
 .side-panel__inner {
-  position: fixed;
-  top: 80px;
-  bottom: 24px;
-  right: 24px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
   width: 380px;
   display: flex;
   flex-direction: column;
@@ -258,10 +258,12 @@
 
 .side-panel__actions .btn {
   height: 40px;
+  border-radius: 999px;
 }
 
 .side-panel__actions .btn--primary {
   gap: 6px;
+  border-radius: 999px;
 }
 
 .btn--disabled {

@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
-  ShieldCheckIcon,
   ShieldIcon,
   MoreVertIcon,
   UnfoldMoreIcon,
@@ -32,6 +31,8 @@ import {
   PlusIcon,
   HelpIcon,
 } from "./icons";
+import isCoverageOn from "../assets/insureshield/is coverage on.png";
+import isCoverageOff from "../assets/insureshield/is coverage off.png";
 import "./Claims.css";
 import "./Orders.css";
 
@@ -72,43 +73,151 @@ const statusLabels: Record<OrderStatus, string> = {
   rejected: "Rejected",
 };
 
-const baseItems: OrderItem[] = [
-  { name: "Wireless Noise-Cancelling Headphones", sku: "SKU-88213", qty: 1, price: "$89.99" },
-  { name: "USB-C Charging Cable (2m)", sku: "SKU-40122", qty: 2, price: "$32.50" },
-];
-
-function makeDetail(o: {
+type OrderSeed = {
+  date: string;
   orderId: string;
   value: string;
   customer: string;
+  customerName: string;
+  score: number;
   status: OrderStatus;
-}): Order["detail"] {
+  placedDate: string;
+  tracking: string;
+  carrier: string;
+  items: OrderItem[];
+};
+
+function makeDetail(o: OrderSeed): Order["detail"] {
   return {
     orderRef: `#0${o.orderId}`,
-    placedDate: "Feb 22, 2026",
+    placedDate: o.placedDate,
     value: o.value,
-    customerName: "UPS Ground",
-    customerEmail: "1Z999AA10123456784",
-    tracking: "1Z999AA10123456784",
-    carrier: "UPS",
-    riskLevel: o.status === "rejected" ? "High" : "Low",
-    riskScore: o.status === "rejected" ? 320 : 700,
+    customerName: o.customerName,
+    customerEmail: o.customer,
+    tracking: o.tracking,
+    carrier: o.carrier,
+    riskLevel: o.status === "rejected" ? "High" : o.score < 600 ? "Medium" : "Low",
+    riskScore: o.score,
     riskNote:
       o.status === "rejected"
         ? "Address verification failed and the billing country does not match the shipping country."
-        : "No fraud signals detected. Address and payment verified.",
-    items: baseItems,
+        : o.score < 600
+          ? "Elevated velocity from this device in the last 24 hours. Manual review recommended."
+          : "No fraud signals detected. Address and payment verified.",
+    items: o.items,
   };
 }
 
-const rawOrders: Omit<Order, "detail">[] = [
-  { date: "01/04/23", orderId: "123456", value: "$155.00", customer: "michael.r@email.com", score: 700, status: "complete" },
-  { date: "05/16/24", orderId: "987654", value: "$210.75", customer: "michael.r@email.com", score: 700, status: "rejected" },
-  { date: "01/04/23", orderId: "123456", value: "$155.00", customer: "michael.r@email.com", score: 700, status: "complete" },
-  { date: "01/04/23", orderId: "123456", value: "$155.00", customer: "michael.r@email.com", score: 700, status: "complete" },
-  { date: "01/04/23", orderId: "123456", value: "$155.00", customer: "michael.r@email.com", score: 700, status: "complete" },
-  { date: "01/04/23", orderId: "123456", value: "$155.00", customer: "michael.r@email.com", score: 700, status: "complete" },
-  { date: "01/03/23", orderId: "123457", value: "$210.00", customer: "sara.k@email.com", score: 680, status: "complete" },
+const thumbPalette = [
+  "linear-gradient(135deg, #6a8dff, #4b64d6)",
+  "linear-gradient(135deg, #33c1a4, #1f9c86)",
+  "linear-gradient(135deg, #ff9a62, #f06f3c)",
+  "linear-gradient(135deg, #b98bff, #8a5cf0)",
+  "linear-gradient(135deg, #ff7fa8, #e8558a)",
+  "linear-gradient(135deg, #59c0f5, #2f92d6)",
+];
+
+function thumbColor(sku: string): string {
+  let hash = 0;
+  for (let i = 0; i < sku.length; i++) {
+    hash = (hash * 31 + sku.charCodeAt(i)) >>> 0;
+  }
+  return thumbPalette[hash % thumbPalette.length];
+}
+
+const rawOrders: OrderSeed[] = [
+  {
+    date: "07/21/26", orderId: "504218", value: "$142.49", customer: "michael.r@email.com",
+    customerName: "Michael Rossi", score: 812, status: "complete", placedDate: "Jul 21, 2026",
+    tracking: "1Z999AA10123456784", carrier: "UPS Ground",
+    items: [
+      { name: "Wireless Noise-Cancelling Headphones", sku: "SKU-88213", qty: 1, price: "$89.99" },
+      { name: "USB-C Charging Cable (2m)", sku: "SKU-40122", qty: 2, price: "$12.50" },
+      { name: "Portable Power Bank 20000mAh", sku: "SKU-70931", qty: 1, price: "$38.99" },
+    ],
+  },
+  {
+    date: "07/20/26", orderId: "504197", value: "$318.75", customer: "sara.k@email.com",
+    customerName: "Sara Kim", score: 774, status: "complete", placedDate: "Jul 20, 2026",
+    tracking: "1Z999AA10198765432", carrier: "UPS 2nd Day Air",
+    items: [
+      { name: "Mechanical Keyboard (RGB)", sku: "SKU-55190", qty: 1, price: "$129.00" },
+      { name: "LED Desk Lamp", sku: "SKU-48226", qty: 2, price: "$52.00" },
+    ],
+  },
+  {
+    date: "07/19/26", orderId: "504165", value: "$74.95", customer: "d.chen@email.com",
+    customerName: "David Chen", score: 689, status: "complete", placedDate: "Jul 19, 2026",
+    tracking: "1Z999AA10155512347", carrier: "UPS Ground",
+    items: [
+      { name: "Stainless Steel Water Bottle", sku: "SKU-21044", qty: 1, price: "$24.95" },
+      { name: "Yoga Mat (6mm)", sku: "SKU-63801", qty: 1, price: "$39.99" },
+    ],
+  },
+  {
+    date: "07/18/26", orderId: "504112", value: "$489.00", customer: "emily.watson@email.com",
+    customerName: "Emily Watson", score: 542, status: "rejected", placedDate: "Jul 18, 2026",
+    tracking: "1Z999AA10166678901", carrier: "UPS Next Day Air",
+    items: [
+      { name: "Running Shoes (Size 10)", sku: "SKU-58604", qty: 2, price: "$95.00" },
+      { name: "Bluetooth Fitness Tracker", sku: "SKU-90455", qty: 1, price: "$59.99" },
+    ],
+  },
+  {
+    date: "07/17/26", orderId: "504088", value: "$56.50", customer: "james.patel@email.com",
+    customerName: "James Patel", score: 831, status: "complete", placedDate: "Jul 17, 2026",
+    tracking: "1Z999AA10133345678", carrier: "UPS Ground",
+    items: [
+      { name: "Ceramic Coffee Mug Set", sku: "SKU-11298", qty: 1, price: "$34.50" },
+      { name: "Organic Cotton T-Shirt (M)", sku: "SKU-77320", qty: 1, price: "$28.00" },
+    ],
+  },
+  {
+    date: "07/16/26", orderId: "504041", value: "$203.98", customer: "olivia.n@email.com",
+    customerName: "Olivia Nguyen", score: 705, status: "complete", placedDate: "Jul 16, 2026",
+    tracking: "1Z999AA10144456789", carrier: "UPS 2nd Day Air",
+    items: [
+      { name: "Leather Wallet (Bifold)", sku: "SKU-33712", qty: 2, price: "$45.00" },
+      { name: "Portable Power Bank 20000mAh", sku: "SKU-70931", qty: 3, price: "$38.99" },
+    ],
+  },
+  {
+    date: "07/15/26", orderId: "503998", value: "$127.49", customer: "r.diaz@email.com",
+    customerName: "Robert Diaz", score: 588, status: "rejected", placedDate: "Jul 15, 2026",
+    tracking: "1Z999AA10177789012", carrier: "UPS Ground",
+    items: [
+      { name: "Bluetooth Fitness Tracker", sku: "SKU-90455", qty: 1, price: "$59.99" },
+      { name: "USB-C Charging Cable (2m)", sku: "SKU-40122", qty: 1, price: "$12.50" },
+    ],
+  },
+  {
+    date: "07/14/26", orderId: "503954", value: "$342.00", customer: "ava.t@email.com",
+    customerName: "Ava Thompson", score: 796, status: "complete", placedDate: "Jul 14, 2026",
+    tracking: "1Z999AA10188890123", carrier: "UPS Next Day Air",
+    items: [
+      { name: "Mechanical Keyboard (RGB)", sku: "SKU-55190", qty: 2, price: "$129.00" },
+      { name: "Ceramic Coffee Mug Set", sku: "SKU-11298", qty: 1, price: "$34.50" },
+    ],
+  },
+  {
+    date: "07/13/26", orderId: "503921", value: "$68.99", customer: "liam.murphy@email.com",
+    customerName: "Liam Murphy", score: 742, status: "complete", placedDate: "Jul 13, 2026",
+    tracking: "1Z999AA10199901234", carrier: "UPS Ground",
+    items: [
+      { name: "Portable Power Bank 20000mAh", sku: "SKU-70931", qty: 1, price: "$38.99" },
+      { name: "Organic Cotton T-Shirt (M)", sku: "SKU-77320", qty: 1, price: "$28.00" },
+    ],
+  },
+  {
+    date: "07/12/26", orderId: "503877", value: "$156.45", customer: "sophia.lee@email.com",
+    customerName: "Sophia Lee", score: 668, status: "complete", placedDate: "Jul 12, 2026",
+    tracking: "1Z999AA10111112345", carrier: "UPS 2nd Day Air",
+    items: [
+      { name: "LED Desk Lamp", sku: "SKU-48226", qty: 1, price: "$52.00" },
+      { name: "Stainless Steel Water Bottle", sku: "SKU-21044", qty: 2, price: "$24.95" },
+      { name: "Yoga Mat (6mm)", sku: "SKU-63801", qty: 1, price: "$39.99" },
+    ],
+  },
 ];
 
 const orders: Order[] = rawOrders.map((o) => ({ ...o, detail: makeDetail(o) }));
@@ -193,17 +302,23 @@ function StatCards() {
 }
 
 /* ---------------------------------- Table -------------------------------------- */
-const columns = ["Date", "Order ID", "Value", "Customer", "Score", "Status"];
+/* CommerceShield is an add-on product. The shipment coverage badge and the
+   customer risk score are only surfaced when it is an active product. */
 
 function OrdersTable({
   selected,
   onSelect,
   onFileClaim,
+  commerceShieldActive,
 }: {
   selected: number;
   onSelect: (i: number) => void;
   onFileClaim: (order: Order) => void;
+  commerceShieldActive: boolean;
 }) {
+  const columns = commerceShieldActive
+    ? ["Date", "Order ID", "Value", "Customer", "Score", "Status"]
+    : ["Date", "Order ID", "Value", "Customer", "Status"];
   const [menuRow, setMenuRow] = useState<number | null>(null);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -227,9 +342,10 @@ function OrdersTable({
   }, [menuRow]);
 
   return (
-    <div className="claims-table" role="table">
+    <div className={`claims-table${commerceShieldActive ? "" : " claims-table--no-risk"}`} role="table">
       <div className="claims-row claims-row--head" role="row">
-        <span className="claims-cell claims-cell--shield" />
+        <span className="claims-cell claims-cell--dot" />
+        {commerceShieldActive && <span className="claims-cell claims-cell--shield" />}
         {columns.map((c) => (
           <span className="claims-cell claims-cell--head" role="columnheader" key={c}>
             {c}
@@ -253,18 +369,21 @@ function OrdersTable({
             }
           }}
         >
-          <span className="claims-cell claims-cell--shield">
-            {order.status === "rejected" ? (
-              <ShieldIcon size={20} className="orders-shield orders-shield--muted" />
-            ) : (
-              <ShieldCheckIcon size={20} className="claims-shield" />
-            )}
-          </span>
+          <span className="claims-cell claims-cell--dot" />
+          {commerceShieldActive && (
+            <span className="claims-cell claims-cell--shield">
+              {order.status === "rejected" ? (
+                <img src={isCoverageOff} alt="Not covered" className="coverage-badge" />
+              ) : (
+                <img src={isCoverageOn} alt="Covered" className="coverage-badge" />
+              )}
+            </span>
+          )}
           <span className="claims-cell">{order.date}</span>
           <span className="claims-cell claims-cell--strong">{order.orderId}</span>
           <span className="claims-cell">{order.value}</span>
           <span className="claims-cell orders-cell--link">{order.customer}</span>
-          <span className="claims-cell">{order.score}</span>
+          {commerceShieldActive && <span className="claims-cell">{order.score}</span>}
           <span className="claims-cell claims-cell--status">
             <span className={`status-badge status-badge--${order.status}`}>
               {statusLabels[order.status]}
@@ -362,10 +481,6 @@ function OrderDetail({ order }: { order: Order }) {
 
   return (
     <aside className="claim-detail">
-      <div className="claim-detail__tabs">
-        <button className="claim-tab claim-tab--active">Overview</button>
-      </div>
-
       <div className="claim-detail__body">
           <section className="detail-section">
             <div className="detail-section__head">
@@ -389,7 +504,13 @@ function OrderDetail({ order }: { order: Order }) {
             <div className="orders-items">
               {d.items.map((it) => (
                 <div className="orders-item" key={it.sku}>
-                  <span className="orders-item__thumb" aria-hidden="true" />
+                  <span
+                    className="orders-item__thumb"
+                    style={{ background: thumbColor(it.sku) }}
+                    aria-hidden="true"
+                  >
+                    {it.name.charAt(0)}
+                  </span>
                   <div className="orders-item__body">
                     <span className="orders-item__name">{it.name}</span>
                     <span className="orders-item__meta">
@@ -486,8 +607,16 @@ const stepSubtitles: Record<number, string> = {
   6: "Upload documentation to support your claim.",
 };
 
-function FileAClaimDrawer({ order, onClose }: { order: Order; onClose: () => void }) {
-  const [step, setStep] = useState(1);
+export function FileAClaimDrawer({
+  claimRef,
+  onClose,
+  initialStep = 1,
+}: {
+  claimRef: string;
+  onClose: () => void;
+  initialStep?: number;
+}) {
+  const [step, setStep] = useState(initialStep);
   const [reason, setReason] = useState<ClaimReason | null>("lost");
   const [recipientId, setRecipientId] = useState("sarah");
   const [showMoreRecipients, setShowMoreRecipients] = useState(false);
@@ -571,7 +700,7 @@ function FileAClaimDrawer({ order, onClose }: { order: Order; onClose: () => voi
 
       <div className="faclaim__body">
         {submitted ? (
-          <ClaimSummary order={order} reason={reason} category={category} />
+          <ClaimSummary claimRef={claimRef} reason={reason} category={category} />
         ) : step === 1 ? (
           <div className="faclaim__reasons">
             {reasonOptions.map(({ id, label, Icon }) => (
@@ -788,11 +917,11 @@ const reasonSummaryLabels: Record<ClaimReason, string> = {
 };
 
 function ClaimSummary({
-  order,
+  claimRef,
   reason,
   category,
 }: {
-  order: Order;
+  claimRef: string;
   reason: ClaimReason | null;
   category: string;
 }) {
@@ -805,7 +934,7 @@ function ClaimSummary({
           <span>Claim Summary</span>
         </div>
         <div className="faclaim__sum-badges">
-          <span className="faclaim__sum-badge">Claim #{order.orderId}</span>
+          <span className="faclaim__sum-badge">Claim #{claimRef}</span>
           <span className="faclaim__sum-badge faclaim__sum-badge--paid">PAID</span>
         </div>
         <dl className="faclaim__sum-rows">
@@ -869,7 +998,7 @@ function ClaimSummary({
 }
 
 /* --------------------------------- Orders page --------------------------------- */
-export default function Orders() {
+export default function Orders({ commerceShieldActive = false }: { commerceShieldActive?: boolean }) {
   const [selected, setSelected] = useState(0);
   const [claimOrder, setClaimOrder] = useState<Order | null>(null);
 
@@ -914,6 +1043,7 @@ export default function Orders() {
             selected={selected}
             onSelect={setSelected}
             onFileClaim={setClaimOrder}
+            commerceShieldActive={commerceShieldActive}
           />
         </div>
 
@@ -921,7 +1051,7 @@ export default function Orders() {
       </div>
 
       {claimOrder && (
-        <FileAClaimDrawer order={claimOrder} onClose={() => setClaimOrder(null)} />
+        <FileAClaimDrawer claimRef={claimOrder.orderId} onClose={() => setClaimOrder(null)} />
       )}
     </main>
   );

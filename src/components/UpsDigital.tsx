@@ -213,11 +213,11 @@ function Hero() {
           Protect shipments. Reduce claims labor. Prevent avoidable loss.
         </p>
         <div className="isd-hero__ctas">
-          <button className="isd-btn isd-btn--white" onClick={() => navigate("/questionnaire")}>
-            Get shipping insurance
+          <button className="isd-btn isd-btn--white" onClick={() => navigate("/login", { state: { newAccount: true } })}>
+            Get Started in CommerceHub
             <Chevron />
           </button>
-          <button className="isd-btn isd-btn--ghost">
+          <button className="isd-btn isd-btn--ghost isd-btn--hero-white">
             Talk to an expert
             <Chevron />
           </button>
@@ -262,10 +262,11 @@ function Scene({
         <div className="isd-scene__overlay" />
       </div>
       <div className="isd-scene__text">
-        <p className="isd-scene__eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="isd-scene__eyebrow">{eyebrow}</p>}
         <div className="isd-scene__headline">
-          <p>{lines[0]}</p>
-          <p>{lines[1]}</p>
+          {lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </div>
       </div>
     </section>
@@ -428,52 +429,55 @@ function CostSection() {
 
 /* ------------------------------------------------------------------ Two futures */
 const withoutList = [
-  "You track down which carrier shipped it, then learn their claim rules from scratch.",
-  "Your customer waits two to four weeks with no real answer.",
-  "The claim comes back denied, because theft after delivery was never covered.",
-  "You refund out of pocket, and the customer quietly stops coming back.",
+  "Shipment data, returns, claims, and customer inquiries live in different systems.",
+  "Teams spend time switching between portals to find the information they need.",
+  "Customers wait longer while issues are researched and routed.",
+  "New workflows often mean more vendors, integrations, and complexity.",
+  "Visibility is limited across the post purchase journey.",
 ];
 const withList = [
-  "You file once, in one portal, no matter which carrier delivered.",
-  "Your customer gets a reship or refund in days, not weeks.",
-  "Theft and porch piracy are covered, so the claim actually pays out.",
-  "You are made whole, and your customer never feels the loss.",
+  "Manage shipments, orders, claims, returns, notifications, and customer resolutions in one place.",
+  "Connect carriers, systems, and workflows through APIs and integrations.",
+  "Give teams a shared view of the customer journey from order to delivery and beyond.",
+  "Resolve issues faster with the right information at your fingertips.",
+  "Create more consistent experiences for customers at every touchpoint.",
 ];
 
 function FuturesSection() {
   return (
     <section className="isd-futures">
       <div className="isd-wrap">
-        <h2 className="isd-h2">Two futures for post-purchase trust</h2>
+        <h2 className="isd-h2">Two ways to manage the customer journey after purchase</h2>
         <p className="isd-sub isd-futures__intro">
-          Every merchant gets the same message eventually: &ldquo;My order never
-          arrived.&rdquo; What happens next, a scramble or a save, decides
-          whether they ever buy from you again.
+          The customer journey does not end at checkout. The difference is
+          whether your teams manage it across multiple tools or through one
+          connected experience.
         </p>
         <div className="isd-futures__grid">
           <div className="isd-futures__col isd-futures__col--bad">
-            <span className="isd-futures__tag">Without unified protection</span>
-            <h3>The scramble</h3>
+            <span className="isd-futures__tag">Without CommerceHub</span>
+            <h3>Disconnected tools. Disconnected experiences.</h3>
             <ul>
               {withoutList.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
             <p className="isd-futures__end">
-              How it ends: you ate the cost and lost the customer anyway.
+              How it ends: More manual work. Slower resolutions. Frustrated
+              customers.
             </p>
           </div>
           <div className="isd-futures__col isd-futures__col--good">
-            <span className="isd-futures__tag">With UPS Digital</span>
-            <h3>The save</h3>
+            <span className="isd-futures__tag">With CommerceHub</span>
+            <h3>One suite. One connected experience.</h3>
             <ul>
               {withList.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
             <p className="isd-futures__end">
-              How it ends: problem solved, margin protected, customer still
-              yours.
+              How it ends: Less complexity. Better visibility. Stronger customer
+              experiences.
             </p>
           </div>
         </div>
@@ -529,7 +533,7 @@ const protectionProducts = [
     pain: "\u201cIt\u2019s gone, the carrier won\u2019t cover it, and somehow I\u2019m the one eating the cost.\u201d",
     body: "We cover your packages across every carrier, even when they\u2019re stolen off a porch. File a claim in minutes, get paid fast, and reship without the stress.",
     icon: <ShieldCheckGlyph />,
-    cta: "Explore Shipping Insurance",
+    cta: "Explore",
   },
   {
     id: "checkout",
@@ -539,11 +543,12 @@ const protectionProducts = [
     pain: "\u201cIf this shows up broken, they\u2019ll blame my brand, not the carrier.\u201d",
     body: "Let customers protect their own orders right at checkout. If something goes wrong, the claim goes straight to a dedicated resolution team. So a mishap stays a quick fix, and never turns into a bad review or a refund you have to cover.",
     icon: <CartShieldGlyph />,
-    cta: "Explore Checkout Protection",
+    cta: "Explore",
   },
 ];
 
 function ProtectionSection() {
+  const navigate = useNavigate();
   return (
     <section className="isd-protection" id="protection">
       <div className="isd-wrap">
@@ -565,7 +570,12 @@ function ProtectionSection() {
               <span className="isd-protection__stage">{p.stage}</span>
               <p className="isd-protection__pain">{p.pain}</p>
               <p className="isd-protection__body">{p.body}</p>
-              <button className="isd-link isd-protection__cta">
+              <button
+                className="isd-link isd-protection__cta"
+                onClick={() => {
+                  if (p.id === "shipping") navigate("/insureshield");
+                }}
+              >
                 {p.cta} <Chevron />
               </button>
             </article>
@@ -709,7 +719,7 @@ const productGroups = [
       {
         name: "CommerceShield",
         desc: "Prevent risk before it disrupts growth with CommerceShield.",
-        cta: "Explore CommerceShield",
+        cta: "Explore",
       },
     ],
   },
@@ -719,12 +729,12 @@ const productGroups = [
       {
         name: "Control Tower",
         desc: "Predict disruptions with end-to-end visibility across every shipment.",
-        cta: "Explore Control Tower",
+        cta: "Explore",
       },
       {
         name: "Source Scan",
         desc: "Model tariff and sourcing costs before they hit your orders.",
-        cta: "Explore Source Scan",
+        cta: "Explore",
       },
     ],
   },
@@ -734,7 +744,7 @@ const productGroups = [
       {
         name: "Ecommerce Integrations",
         desc: "Connect your store to add protection and streamlined claims at checkout.",
-        cta: "Explore Integrations",
+        cta: "Explore",
         logos: [
           { src: shopifyLogo, alt: "Shopify" },
           { src: etsyLogo, alt: "Etsy" },
@@ -744,7 +754,7 @@ const productGroups = [
       {
         name: "LynkUp",
         desc: "Connect your systems and custom workflows to protection and claims through a flexible API.",
-        cta: "Explore LynkUp",
+        cta: "Explore",
       },
     ],
   },
@@ -754,12 +764,12 @@ const productGroups = [
       {
         name: "InsureShield\u00ae Shipping Insurance",
         desc: "We make shipping protection simple, fast, and whole.",
-        cta: "Explore Shipping Insurance",
+        cta: "Explore",
       },
       {
         name: "InsureShield Checkout Protection",
         desc: "Protect revenue and trust when issues occur at checkout.",
-        cta: "Explore Checkout Protection",
+        cta: "Explore",
       },
     ],
   },
@@ -768,24 +778,20 @@ const productGroups = [
     items: [
       {
         name: "Post-Purchase Solutions",
-        desc: "Branded tracking and alert communications to the end consumer.",
-        cta: "Explore Post-Purchase",
-      },
-      {
-        name: "Resolutions",
-        desc: "Manage refunds, repairs, and returns for your customers, all in the UPS Digital portal.",
-        cta: "Explore Resolutions",
+        desc: "Branded tracking, alert communications, and customer resolutions for refunds, repairs, and returns, all in one place.",
+        cta: "Explore",
       },
       {
         name: "Analytics & Orchestration",
         desc: "Manage orders, shipments, claims, billing, and store operations in one unified portal.",
-        cta: "Get started in the portal",
+        cta: "Get Started in CommerceHub",
       },
     ],
   },
 ];
 
 function ProductsSection() {
+  const navigate = useNavigate();
   return (
     <section className="isd-products" id="resources">
       <div className="isd-wrap">
@@ -800,7 +806,13 @@ function ProductsSection() {
             <p className="isd-products__label">{g.group}</p>
             <div className="isd-products__grid">
               {g.items.map((it) => (
-                <div className="isd-product" key={it.name}>
+                <div
+                  className="isd-product"
+                  key={it.name}
+                  onClick={() => {
+                    if (it.name.includes("Shipping Insurance")) navigate("/insureshield");
+                  }}
+                >
                   <h4>{it.name}</h4>
                   <p>{it.desc}</p>
                   {"logos" in it && it.logos && (
@@ -812,7 +824,9 @@ function ProductsSection() {
                       ))}
                     </div>
                   )}
-                  <button className="isd-link">{it.cta} &rarr;</button>
+                  <button className="isd-link">
+                    {it.cta} &rarr;
+                  </button>
                 </div>
               ))}
             </div>
@@ -1205,15 +1219,15 @@ export default function UpsDigital() {
 
       <Scene
         video={SCENE_PROTECTION_VIDEO}
-        eyebrow="Protection"
-        lines={["What can go wrong.", "Will be made right."]}
+        eyebrow=""
+        lines={["What can go wrong,", "will be made right."]}
       />
 
       <ProtectionSection />
 
       <Scene
         image={SCENE_VISIBILITY}
-        eyebrow="Visibility"
+        eyebrow=""
         lines={["Welcome to the", "threshold of clarity."]}
       />
 
@@ -1221,7 +1235,7 @@ export default function UpsDigital() {
 
       <Scene
         image={SCENE_RESOLUTION}
-        eyebrow="Resolution"
+        eyebrow=""
         lines={["A touch of", "reassurance."]}
       />
 

@@ -10,11 +10,11 @@ type Platform = {
 };
 
 const platforms: Platform[] = [
-  { name: "WooCommerce", initial: "W", color: "#7f54b3", desc: "Replacement ships today. Return the original within 3 days" },
-  { name: "Shopify", initial: "S", color: "#95bf47", desc: "Replacement ships today. Return the original within 3 days" },
-  { name: "Ship Station", initial: "SS", color: "#2b6bed", desc: "Replacement ships today. Return the original within 3 days" },
-  { name: "Magento", initial: "M", color: "#ee672f", desc: "Replacement ships today. Return the original within 3 days" },
-  { name: "Oracle SCM", initial: "O", color: "#c74634", desc: "Replacement ships today. Return the original within 3 days" },
+  { name: "WooCommerce", initial: "W", color: "#7f54b3", desc: "Sync orders and shipments from your WordPress WooCommerce store." },
+  { name: "Shopify", initial: "S", color: "#95bf47", desc: "Connect your Shopify storefront to automate order and tracking updates." },
+  { name: "Ship Station", initial: "SS", color: "#2b6bed", desc: "Import shipments and manage fulfillment through your ShipStation account." },
+  { name: "Magento", initial: "M", color: "#ee672f", desc: "Link your Adobe Commerce (Magento) store to sync orders in real time." },
+  { name: "Oracle SCM", initial: "O", color: "#c74634", desc: "Integrate Oracle SCM to streamline supply chain and order data." },
 ];
 
 type Status = "idle" | "connecting" | "connected";

@@ -328,27 +328,40 @@ function KanbanCard({
 }) {
   const total = res.detail.actions.length;
   const done = res.detail.actions.filter((a) => a.done).length;
+  const showProgress = res.status !== "not-started";
 
   return (
     <button className="kanban-card" onClick={() => onSelect(res)}>
-      <div className="kanban-card__top">
-        <span className="kanban-card__id">
-          <ShieldCheckIcon size={16} className="res-shield" />
+      <div className="kanban-card__topline">
+        <span className="kanban-tag kanban-tag--type">{res.type}</span>
+        <span className="kanban-card__date">{res.requestDate}</span>
+      </div>
+
+      <div className="kanban-card__row">
+        <span className="kanban-card__label">Order</span>
+        <span className="kanban-card__value kanban-card__value--strong">
+          <ShieldCheckIcon size={14} className="res-shield" />
           {res.orderId}
         </span>
-        <span className="kanban-card__amount">{res.amount}</span>
       </div>
-      <p className="kanban-card__customer">{res.customer}</p>
-      <div className="kanban-card__tags">
-        <span className="kanban-tag kanban-tag--type">{res.type}</span>
-        <span className="kanban-tag">{res.reason}</span>
+
+      <div className="kanban-card__row">
+        <span className="kanban-card__label">Customer</span>
+        <span className="kanban-card__value kanban-card__value--truncate">{res.customer}</span>
       </div>
-      <div className="kanban-card__foot">
-        <span className="kanban-card__processing">{res.processing}</span>
-        <span className="kanban-card__progress">
-          {done}/{total} steps
-        </span>
+
+      <div className="kanban-card__row">
+        <span className="kanban-card__label">Reason</span>
+        <span className="kanban-card__value kanban-card__value--truncate">{res.reason}</span>
       </div>
+
+      {showProgress && (
+        <div className="kanban-card__foot">
+          <span className="kanban-card__progress">
+            {done}/{total} steps complete
+          </span>
+        </div>
+      )}
     </button>
   );
 }

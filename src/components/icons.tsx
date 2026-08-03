@@ -5,6 +5,7 @@ import type { SVGProps } from "react";
  * Each icon inherits `currentColor` so it can be tinted via CSS.
  */
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+export type { IconProps };
 
 function Base({
   size = 20,
@@ -127,6 +128,12 @@ export const ChevronLeft = (p: IconProps) => (
   </Base>
 );
 
+export const CodeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m8 6-6 6 6 6M16 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </Base>
+);
+
 export const BellIcon = (p: IconProps) => (
   <Base {...p}>
     <path
@@ -232,6 +239,18 @@ export const ShieldIcon = (p: IconProps) => (
   </Base>
 );
 
+export const GlobeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+    <path
+      d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+  </Base>
+);
+
 export const ShieldCheckIcon = (p: IconProps) => (
   <Base {...p}>
     <path
@@ -258,6 +277,26 @@ export const SearchIcon = (p: IconProps) => (
 export const FilterIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </Base>
+);
+
+export const LockIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M8 10V8a4 4 0 0 1 8 0v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="15" r="1.3" fill="currentColor" />
+  </Base>
+);
+
+export const SettingsIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+    <path
+      d="M19.4 12a7.73 7.73 0 0 0-.08-1l2.08-1.62-2-3.46-2.5 1a7.6 7.6 0 0 0-1.74-1l-.38-2.66h-4l-.38 2.66a7.6 7.6 0 0 0-1.74 1l-2.5-1-2 3.46L4.68 11a8 8 0 0 0 0 2l-2.08 1.62 2 3.46 2.5-1c.53.42 1.12.77 1.74 1l.38 2.66h4l.38-2.66c.62-.23 1.21-.58 1.74-1l2.5 1 2-3.46L19.32 13c.05-.33.08-.66.08-1Z"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
   </Base>
 );
 
@@ -440,3 +479,86 @@ export const PaymentArrowDownIcon = (p: IconProps) => (
     <path d="M12 11.5v3m0 0-1.5-1.5M12 14.5l1.5-1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </Base>
 );
+
+export const ConversionPathIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="5" cy="6" r="2.4" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="19" cy="18" r="2.4" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M7.4 6H14a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-4a3 3 0 0 0-3 3v0a3 3 0 0 0 3 3h1.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </Base>
+);
+
+export const WarningTriangleIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 3.2 1.6 21h20.8L12 3.2Z" fill="currentColor" />
+    <path d="M12 9.5v4.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="12" cy="17" r="1.05" fill="#fff" />
+  </Base>
+);
+
+/* ── Real payment-brand card marks (fixed color, 32×20 card) ── */
+function CardBase({ size = 20, children, ...rest }: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg
+      width={(size / 20) * 32}
+      height={size}
+      viewBox="0 0 32 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      {...rest}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const VisaCardIcon = (p: IconProps) => (
+  <CardBase {...p}>
+    <rect width="32" height="20" rx="3" fill="#1434CB" />
+    <text
+      x="16"
+      y="14"
+      textAnchor="middle"
+      fontFamily="Arial, Helvetica, sans-serif"
+      fontSize="9"
+      fontStyle="italic"
+      fontWeight="700"
+      letterSpacing="0.5"
+      fill="#fff"
+    >
+      VISA
+    </text>
+  </CardBase>
+);
+
+export const MastercardCardIcon = (p: IconProps) => (
+  <CardBase {...p}>
+    <rect width="32" height="20" rx="3" fill="#1A1A2E" />
+    <circle cx="13" cy="10" r="6" fill="#EB001B" />
+    <circle cx="19" cy="10" r="6" fill="#F79E1B" />
+    <path
+      d="M16 5.3a6 6 0 0 1 0 9.4 6 6 0 0 1 0-9.4Z"
+      fill="#FF5F00"
+    />
+  </CardBase>
+);
+
+export const AmexCardIcon = (p: IconProps) => (
+  <CardBase {...p}>
+    <rect width="32" height="20" rx="3" fill="#016FD0" />
+    <text
+      x="16"
+      y="13"
+      textAnchor="middle"
+      fontFamily="Arial, Helvetica, sans-serif"
+      fontSize="7"
+      fontWeight="700"
+      letterSpacing="0.3"
+      fill="#fff"
+    >
+      AMEX
+    </text>
+  </CardBase>
+);
+

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  MenuIcon,
   DashboardIcon,
   OrdersIcon,
   TrackingIcon,
@@ -9,10 +8,17 @@ import {
   HelpIcon,
   ChevronDown,
 } from "./icons";
-import upsLogo from "../assets/logos/ups-logo.png";
 import "./Sidebar.css";
 
-export type View = "dashboard" | "orders" | "tracking" | "claims" | "shipments" | "resolutions" | "profile";
+export type View =
+  | "dashboard"
+  | "orders"
+  | "tracking"
+  | "claims"
+  | "shipments"
+  | "resolutions"
+  | "profile"
+  | "post-purchase";
 
 type NavItem = { label: string; icon: React.ReactNode; view?: View };
 
@@ -26,8 +32,8 @@ const postPurchase: NavItem[] = [
 ];
 
 const insuranceSubtabs: { label: string; view: View }[] = [
-  { label: "Claims", view: "claims" },
   { label: "Shipments", view: "shipments" },
+  { label: "Claims", view: "claims" },
 ];
 
 function MenuLink({
@@ -51,39 +57,24 @@ function MenuLink({
 export default function Sidebar({
   view,
   onNavigate,
-  appLabel = "Store Ops",
   showNav = true,
+  postPurchaseEnabled = false,
+  claimsUnreadCount = 0,
+  collapsed = false,
 }: {
   view: View;
   onNavigate: (view: View) => void;
-  appLabel?: string;
   showNav?: boolean;
+  postPurchaseEnabled?: boolean;
+  claimsUnreadCount?: number;
+  collapsed?: boolean;
 }) {
   const insuranceActive = view === "claims" || view === "shipments";
   const [insuranceOpen, setInsuranceOpen] = useState(insuranceActive);
-  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <aside className={`sidebar${collapsed ? " sidebar--collapsed" : ""}`}>
       <div className="sidebar__inner">
-        <div className="sidebar__top">
-          <button
-            type="button"
-            className="sidebar__menu-btn"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            aria-expanded={!collapsed}
-          >
-            <MenuIcon size={20} className="sidebar__menu" />
-          </button>
-          <div className="sidebar__brand">
-            <img src={upsLogo} alt="UPS" className="sidebar__logo" />
-            <span className="sidebar__brand-divider">|</span>
-            <span className="sidebar__brand-name">{appLabel}</span>
-          </div>
-          <span className="sidebar__menu sidebar__menu--ghost" />
-        </div>
-
         {showNav && (
           <nav className="sidebar__middle">
           <MenuLink
@@ -94,7 +85,7 @@ export default function Sidebar({
           />
 
           <div className="sidebar__section">
-            <p className="sidebar__section-title">Fulfillment</p>
+            <p className="sidebar__section-title">Pre-fulfillment</p>
             {fulfillment.map((item) => (
               <MenuLink
                 key={item.label}
@@ -106,15 +97,17 @@ export default function Sidebar({
           </div>
 
           <div className="sidebar__section">
-            <p className="sidebar__section-title">Post-Purchase</p>
-            {postPurchase.map((item) => (
-              <MenuLink
-                key={item.label}
-                {...item}
-                active={!!item.view && view === item.view}
-                onClick={item.view ? () => onNavigate(item.view!) : undefined}
-              />
-            ))}
+            <p className="sidebar__section-title">Post-fulfillment</p>
+            {postPurchaseEnabled ? (
+              postPurchase.map((item) => (
+                <MenuLink
+                  key={item.label}
+                  {...item}
+                  active={!!item.view && view === item.view}
+                  onClick={item.view ? () => onNavigate(item.view!) : undefined}
+                />
+              ))
+            ) : null}
 
             <button
               className={`menu-link${insuranceActive ? " menu-link--active" : ""}`}
@@ -143,7 +136,10 @@ export default function Sidebar({
                     }`}
                     onClick={() => onNavigate(sub.view)}
                   >
-                    {sub.label}
+                    <span className="submenu-link__label">{sub.label}</span>
+                    {sub.view === "claims" && claimsUnreadCount > 0 && (
+                      <span className="submenu-link__badge">{claimsUnreadCount}</span>
+                    )}
                   </button>
                 ))}
               </div>

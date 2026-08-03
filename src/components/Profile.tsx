@@ -10,11 +10,23 @@ import {
   AssignmentIcon,
   CloseIcon,
   StarIcon,
+  GlobeIcon,
+  BellIcon,
+  TrendingUpIcon,
+  ArrowRightAltIcon,
+  CheckCircleIcon,
 } from "./icons";
 import "./Profile.css";
 import riskIntelligenceImg from "../assets/solutions/risk-intelligence.svg";
 import controlTowerImg from "../assets/solutions/control-tower.svg";
 import symphonyImg from "../assets/solutions/symphony.svg";
+import insureShieldImg from "../assets/solutions/insureshield.svg";
+import {
+  paymentMethods,
+  postPurchaseCatalog,
+  PP_ADDON_PRICE,
+  type CapKey,
+} from "../data/postPurchase";
 
 type Tab = "settings" | "policy" | "billing" | "products";
 
@@ -191,17 +203,11 @@ function PolicyTab() {
 }
 
 const upcomingCharges = [
-  { date: "June 28", label: "Risk Intelligence", amount: "$25" },
+  { date: "June 28", label: "CommerceShield", amount: "$25" },
   { date: "June 28", label: "Post Purchase", amount: "$25" },
   { date: "July 31", label: "InsureShield Connect", amount: "$25" },
   { date: "July 31", label: "InsureShield Connect", amount: "$25" },
   { date: "July 31", label: "InsureShield Connect", amount: "$25" },
-];
-
-const paymentMethods = [
-  { brand: "visa", label: "Visa", last4: "3465", exp: "01/2029", isDefault: true },
-  { brand: "mastercard", label: "Mastercard", last4: "8821", exp: "07/2027", isDefault: false },
-  { brand: "amex", label: "Amex", last4: "1004", exp: "11/2026", isDefault: false },
 ];
 
 const paymentHistory = [
@@ -255,7 +261,16 @@ function BillingHistory({ title, rows }: { title: string; rows: typeof paymentHi
   );
 }
 
-function BillingTab() {
+function BillingTab({
+  postPurchaseActive,
+  subs,
+}: {
+  postPurchaseActive: boolean;
+  subs: Record<CapKey, boolean>;
+}) {
+  const defaultCard = paymentMethods.find((m) => m.isDefault) ?? paymentMethods[0];
+  const activeAddons = postPurchaseCatalog.filter((f) => f.paid && subs[f.key]);
+  const monthlyTotal = activeAddons.length * PP_ADDON_PRICE;
   return (
     <div className="billing">
       <div className="billing-top">
@@ -324,6 +339,40 @@ function BillingTab() {
         </section>
       </div>
 
+      {postPurchaseActive && (
+        <section className="billing-panel">
+          <div className="billing-panel__head">
+            <AssignmentIcon size={16} />
+            <span>Post Purchase subscription</span>
+          </div>
+          <div className="pp-bill">
+            <div className="pp-bill__row">
+              <div className="pp-bill__text">
+                <span className="pp-bill__title">Post Purchase base</span>
+                <span className="pp-bill__sub">Notifications, feedback, and resolutions</span>
+              </div>
+              <span className="pp-bill__price pp-bill__price--free">Included</span>
+            </div>
+            {activeAddons.map((a) => (
+              <div className="pp-bill__row" key={a.key}>
+                <div className="pp-bill__text">
+                  <span className="pp-bill__title">{a.title}</span>
+                  <span className="pp-bill__sub">Premium add-on</span>
+                </div>
+                <span className="pp-bill__price">${PP_ADDON_PRICE}/mo</span>
+              </div>
+            ))}
+            <div className="pp-bill__total">
+              <span>Total monthly</span>
+              <span>${monthlyTotal}/mo</span>
+            </div>
+            <p className="pp-bill__note">
+              Billed monthly to {defaultCard.label} &bull;&bull;&bull;&bull; {defaultCard.last4}.
+            </p>
+          </div>
+        </section>
+      )}
+
       <BillingHistory title="Payment History" rows={paymentHistory} />
       <BillingHistory title="Invoice History" rows={paymentHistory} />
     </div>
@@ -337,20 +386,47 @@ type ProductEducation = {
   testimonial: { quote: string; name: string; role: string };
 };
 
+type ProductId =
+  | "insureshield-shipping"
+  | "commerceshield"
+  | "control-tower"
+  | "post-purchase";
+
 type Product = {
+  id: ProductId;
   name: string;
   image: string;
   desc: string;
-  cta: string;
   education: ProductEducation;
 };
 
 const products: Product[] = [
   {
-    name: "Risk Intelligence",
+    id: "insureshield-shipping",
+    name: "InsureShield Shipping Insurance",
+    image: insureShieldImg,
+    desc: "Protect every shipment with insurance coverage tuned to your store's risk profile.",
+    education: {
+      tagline: "Coverage your customers can count on.",
+      intro: "InsureShield protects high-value orders and helps you resolve shipping issues with less manual overhead.",
+      steps: [
+        { title: "Choose coverage defaults by order type" },
+        { title: "Automatically flag claims-ready events" },
+        { title: "Track payouts and customer outcomes in one view" },
+      ],
+      testimonial: {
+        quote:
+          "\"InsureShield reduced claim friction and gave our support team confidence when shipments went wrong.\"",
+        name: "Maya Torres",
+        role: "CX Lead, Rivet Supply",
+      },
+    },
+  },
+  {
+    id: "commerceshield",
+    name: "CommerceShield",
     image: riskIntelligenceImg,
     desc: "Predict and prevent shipment risks with AI-driven insights across your network.",
-    cta: "Learn More",
     education: {
       tagline: "Stop fraud before you ship.",
       intro: "Prevent fraud in real time and save revenue on every transaction",
@@ -368,17 +444,17 @@ const products: Product[] = [
       ],
       testimonial: {
         quote:
-          "\"We were losing $2,800/month to fraud. Risk Intelligence caught 94% of it in the first month—now we're saving $2,300/month after the service cost.\"",
+          "\"We were losing $2,800/month to fraud. CommerceShield caught 94% of it in the first month—now we're saving $2,300/month after the service cost.\"",
         name: "Derrick Laing",
         role: "Operations Manager, StyleBox",
       },
     },
   },
   {
+    id: "control-tower",
     name: "Control Tower",
     image: controlTowerImg,
     desc: "Gain end-to-end visibility and orchestrate exceptions from a single command center.",
-    cta: "Learn More",
     education: {
       tagline: "See everything. Act on anything.",
       intro: "Track every shipment and resolve exceptions before they become problems",
@@ -400,40 +476,47 @@ const products: Product[] = [
     },
   },
   {
-    name: "Symphony",
+    id: "post-purchase",
+    name: "Post Purchase",
     image: symphonyImg,
-    desc: "Automate post-purchase workflows and harmonize your fulfillment operations.",
-    cta: "Learn More",
+    desc: "Run a branded, policy-driven post-purchase workflow for returns, refunds, repairs, and exchanges.",
     education: {
-      tagline: "Orchestrate your entire supply chain.",
-      intro: "Access all your UPS-managed warehouse and transportation data in one place",
+      tagline: "Recover trust after every exception.",
+      intro: "Post Purchase centralizes returns, refunds, repairs, and claim updates so your team can move faster and keep customers informed.",
       steps: [
-        { title: "Unify your fulfillment data", body: "Warehouse, transportation, and order data in a single view." },
-        { title: "Spot bottlenecks with insights", body: "AI highlights exactly where orders slow down." },
-        { title: "Automate repetitive workflows", body: "Trigger actions across systems without manual steps." },
-        { title: "Optimize your supply chain end to end" },
+        { title: "Route each issue to the right resolution workflow", body: "Returns, repairs, refunds, and replacements are managed from one queue." },
+        { title: "Keep customers updated automatically", body: "Use consistent status updates and SLAs across channels." },
+        { title: "Reduce support effort and leakage", body: "Standardized decisions improve margin and reduce one-off handling." },
+        { title: "Unlock advanced rules in LynkUp Suite" },
       ],
       testimonial: {
         quote:
-          "\"Symphony gave our team one source of truth. We optimized routes and shaved days off our fulfillment cycle.\"",
-        name: "Marcus Webb",
-        role: "VP Operations, Fielded",
+          "\"Post Purchase helped us cut exception handling time by 38% while giving shoppers a more consistent experience.\"",
+        name: "Alyssa Dean",
+        role: "Director of Operations, Willow Goods",
       },
     },
   },
 ];
 
-type EduTab = "overview" | "demo" | "started";
-
-const eduTabs: { key: EduTab; label: string }[] = [
-  { key: "overview", label: "Overview" },
-  { key: "demo", label: "Demo" },
-  { key: "started", label: "Get Started" },
-];
-
-function ProductEducationDrawer({ product, onClose }: { product: Product; onClose: () => void }) {
-  const [tab, setTab] = useState<EduTab>("overview");
+function ProductEducationDrawer({
+  product,
+  postPurchasePurchased,
+  commerceShieldPurchased,
+  onConfigureInLynkUp,
+  onConfigureCommerceShieldInLynkUp,
+  onClose,
+}: {
+  product: Product;
+  postPurchasePurchased: boolean;
+  commerceShieldPurchased: boolean;
+  onConfigureInLynkUp: () => void;
+  onConfigureCommerceShieldInLynkUp: () => void;
+  onClose: () => void;
+}) {
   const edu = product.education;
+  const isPostPurchase = product.id === "post-purchase";
+  const isCommerceShield = product.id === "commerceshield";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -452,27 +535,55 @@ function ProductEducationDrawer({ product, onClose }: { product: Product; onClos
       <div className="prodedu__head">
           <div className="prodedu__titles">
             <p className="prodedu__title">{product.name}</p>
-            <p className="prodedu__subtitle">{edu.tagline}</p>
           </div>
           <button className="icon-btn prodedu__close" aria-label="Close" onClick={onClose}>
             <CloseIcon size={20} />
           </button>
         </div>
 
-        <div className="prodedu__tabs">
-          {eduTabs.map((t) => (
-            <button
-              key={t.key}
-              className={`prodedu-tab${tab === t.key ? " prodedu-tab--active" : ""}`}
-              onClick={() => setTab(t.key)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
         <div className="prodedu__body">
-          {tab === "overview" ? (
+          {isCommerceShield ? (
+            <section className="prodedu-section prodedu-overview">
+              <p className="prodedu-overview__lede">
+                Stop fraud before you ship. CommerceShield scores every order in real time and
+                helps you block risky transactions, cut chargebacks, and protect revenue.
+              </p>
+
+              <div className="prodedu-valueband">
+                <div className="prodedu-value">
+                  <span className="prodedu-value__icon"><ShieldIcon size={16} /></span>
+                  <div className="prodedu-value__text">
+                    <p className="prodedu-value__title">Stop fraud before it ships</p>
+                    <p className="prodedu-value__body">ML scoring on 40+ signals decides in under 80ms at checkout.</p>
+                  </div>
+                </div>
+                <div className="prodedu-value">
+                  <span className="prodedu-value__icon"><TrendingUpIcon size={16} /></span>
+                  <div className="prodedu-value__text">
+                    <p className="prodedu-value__title">Fewer chargebacks</p>
+                    <p className="prodedu-value__body">Block 94% of fraudulent orders with a &lt;0.3% false positive rate.</p>
+                  </div>
+                </div>
+                <div className="prodedu-value">
+                  <span className="prodedu-value__icon"><GlobeIcon size={16} /></span>
+                  <div className="prodedu-value__text">
+                    <p className="prodedu-value__title">Protect your revenue</p>
+                    <p className="prodedu-value__body">Safe orders pass, risky orders are held, so you save on every transaction.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="prodedu-includes">
+                <p className="prodedu-includes__label">What you can set up</p>
+                <ul className="prodedu-includes__list">
+                  <li className="prodedu-includes__item"><span className="prodedu-includes__dot" /><span className="prodedu-includes__name">Risk scoring &amp; thresholds</span></li>
+                  <li className="prodedu-includes__item"><span className="prodedu-includes__dot" /><span className="prodedu-includes__name">Risk mitigation tools</span></li>
+                  <li className="prodedu-includes__item"><span className="prodedu-includes__dot" /><span className="prodedu-includes__name">Chargeback protection</span></li>
+                  <li className="prodedu-includes__item"><span className="prodedu-includes__dot" /><span className="prodedu-includes__name">Shipping protection</span></li>
+                </ul>
+              </div>
+            </section>
+          ) : !isPostPurchase ? (
             <>
               <p className="prodedu__intro">{edu.intro}</p>
               <ol className="prodedu__steps">
@@ -500,42 +611,526 @@ function ProductEducationDrawer({ product, onClose }: { product: Product; onClos
               </figure>
             </>
           ) : (
-            <p className="prodedu__placeholder">
-              {tab === "demo"
-                ? `A live ${product.name} demo isn't available in this preview yet.`
-                : `Get Started steps for ${product.name} aren't available in this preview yet.`}
-            </p>
+            <>
+              <div className="prodedu__tabs" role="tablist" aria-label="Post Purchase tabs">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected
+                  className="prodedu-tab prodedu-tab--active"
+                >
+                  Overview
+                </button>
+              </div>
+
+              <section className="prodedu-section prodedu-overview">
+                <p className="prodedu-overview__lede">
+                  Give customers a branded experience after they buy, with real time tracking,
+                  proactive notifications, feedback, and self serve resolutions in one place.
+                </p>
+
+                <div className="prodedu-valueband">
+                  <div className="prodedu-value">
+                    <span className="prodedu-value__icon"><BellIcon size={16} /></span>
+                    <div className="prodedu-value__text">
+                      <p className="prodedu-value__title">Reduce &ldquo;Where is my order?&rdquo; inquiries</p>
+                      <p className="prodedu-value__body">Give customers real-time visibility into order and delivery status.</p>
+                    </div>
+                  </div>
+                  <div className="prodedu-value">
+                    <span className="prodedu-value__icon"><GlobeIcon size={16} /></span>
+                    <div className="prodedu-value__text">
+                      <p className="prodedu-value__title">Automate returns and refunds</p>
+                      <p className="prodedu-value__body">Allow customers to self-serve common post-purchase requests without manual intervention.</p>
+                    </div>
+                  </div>
+                  <div className="prodedu-value">
+                    <span className="prodedu-value__icon"><TrendingUpIcon size={16} /></span>
+                    <div className="prodedu-value__text">
+                      <p className="prodedu-value__title">Deliver a branded experience</p>
+                      <p className="prodedu-value__body">Customize tracking pages, notifications, and customer touchpoints with your brand.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="prodedu-includes">
+                  <p className="prodedu-includes__label">What you can set up</p>
+                  <ul className="prodedu-includes__list">
+                    {postPurchaseCatalog.map((f) => (
+                      <li className="prodedu-includes__item" key={f.key}>
+                        <span className="prodedu-includes__dot" />
+                        <span className="prodedu-includes__name">{f.title}</span>
+                        {f.paid && <span className="prodedu-includes__tag">Premium</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            </>
           )}
         </div>
+
+        {(isPostPurchase || isCommerceShield) && (
+          <div className="prodedu__footer">
+            <button type="button" className="prodedu__footer-ghost" onClick={onClose}>
+              Close
+            </button>
+            <button
+              type="button"
+              className="prodedu__footer-primary"
+              onClick={() => {
+                onClose();
+                if (isCommerceShield) onConfigureCommerceShieldInLynkUp();
+                else onConfigureInLynkUp();
+              }}
+            >
+              {isCommerceShield
+                ? commerceShieldPurchased
+                  ? "Manage in Integrate"
+                  : "Configure in Integrate"
+                : postPurchasePurchased
+                  ? "Manage in Integrate"
+                  : "Configure in Integrate"}
+              <ArrowRightAltIcon size={18} />
+            </button>
+          </div>
+        )}
     </aside>
   );
 }
 
-function ProductsTab({ onDrawerChange }: { onDrawerChange: (open: boolean) => void }) {
-  const [active, setActive] = useState<Product | null>(null);
+function ManageSubscriptionDrawer({
+  subs,
+  onConfigureCapability,
+  onConfigureInLynkUp,
+  onCancelAddon,
+  onClose,
+}: {
+  subs: Record<CapKey, boolean>;
+  onConfigureCapability: (k: CapKey) => void;
+  onConfigureInLynkUp: () => void;
+  onCancelAddon: (k: CapKey) => void;
+  onClose: () => void;
+}) {
   useEffect(() => {
-    onDrawerChange(!!active);
-    return () => onDrawerChange(false);
-  }, [active, onDrawerChange]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const defaultCard = paymentMethods.find((m) => m.isDefault) ?? paymentMethods[0];
+  const activeAddons = postPurchaseCatalog.filter((f) => f.paid && subs[f.key]);
+  const monthlyTotal = activeAddons.length * PP_ADDON_PRICE;
+
   return (
-    <div className={`profile-products${active ? " profile-products--open" : ""}`}>
-      <div className="profile-products__main">
-        <div className="profile-products__grid">
-          {products.map((p) => (
-            <article className="profile-product" key={p.name}>
-              <div className="profile-product__media">
-                <img className="profile-product__image" src={p.image} alt={`${p.name} logo`} />
-              </div>
-              <h3 className="profile-product__name">{p.name}</h3>
-              <p className="profile-product__desc">{p.desc}</p>
-              <button className="profile-product__cta" type="button" onClick={() => setActive(p)}>
-                {p.cta}
-              </button>
-            </article>
-          ))}
+    <aside className="prodedu" role="region" aria-label="Manage Post Purchase subscription">
+      <div className="prodedu__head">
+        <div className="prodedu__titles">
+          <p className="prodedu__title">Manage Post Purchase</p>
         </div>
+        <button className="icon-btn prodedu__close" aria-label="Close" onClick={onClose}>
+          <CloseIcon size={20} />
+        </button>
       </div>
-      {active && <ProductEducationDrawer product={active} onClose={() => setActive(null)} />}
+
+      <div className="prodedu__body">
+        <p className="prodedu__intro">
+          Post Purchase gives your customers a branded experience after they order, with tracking,
+          notifications, feedback, and self serve resolutions.
+        </p>
+
+        <section className="ppmanage">
+          <p className="ppmanage__group">What you're paying</p>
+          <div className="ppmanage-bill">
+            <span className="ppmanage-bill__amount">
+              ${monthlyTotal}
+              <span className="ppmanage-bill__per">/mo</span>
+            </span>
+            <span className="ppmanage-bill__note">
+              {monthlyTotal > 0
+                ? `Billed monthly to ${defaultCard.label} \u2022\u2022\u2022\u2022 ${defaultCard.last4}`
+                : "Included at no cost. Premium add-ons are billed monthly when you add them."}
+            </span>
+          </div>
+        </section>
+
+        <section className="ppmanage">
+          <p className="ppmanage__group">Premium add-ons</p>
+          {activeAddons.length > 0 ? (
+            activeAddons.map((f) => (
+              <div className="ppmanage-row" key={f.key}>
+                <div className="ppmanage-row__text">
+                  <p className="ppmanage-row__title">{f.title}</p>
+                  <p className="ppmanage-row__blurb">${PP_ADDON_PRICE}/mo</p>
+                </div>
+                <div className="ppmanage-row__actions">
+                  <button
+                    type="button"
+                    className="ppmanage-row__link"
+                    onClick={() => {
+                      onClose();
+                      onConfigureCapability(f.key);
+                    }}
+                  >
+                    Configure
+                  </button>
+                  <button
+                    type="button"
+                    className="ppmanage-row__link ppmanage-row__link--danger"
+                    onClick={() => onCancelAddon(f.key)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="ppmanage-row__muted">No add-ons active. Add them anytime from LynkUp.</p>
+          )}
+        </section>
+      </div>
+
+      <div className="prodedu__footer">
+        <button type="button" className="prodedu__footer-ghost" onClick={onClose}>
+          Close
+        </button>
+        <button
+          type="button"
+          className="prodedu__footer-primary"
+          onClick={() => {
+            onClose();
+            onConfigureInLynkUp();
+          }}
+        >
+          Manage in Integrate
+          <ArrowRightAltIcon size={18} />
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+function InsureShieldManageDrawer({
+  onRenew,
+  onCancel,
+  onClose,
+}: {
+  onRenew: () => void;
+  onCancel: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const defaultCard = paymentMethods.find((m) => m.isDefault) ?? paymentMethods[0];
+
+  return (
+    <aside className="prodedu" role="region" aria-label="Manage InsureShield policy">
+      <div className="prodedu__head">
+        <div className="prodedu__titles">
+          <p className="prodedu__title">Manage InsureShield</p>
+        </div>
+        <button className="icon-btn prodedu__close" aria-label="Close" onClick={onClose}>
+          <CloseIcon size={20} />
+        </button>
+      </div>
+
+      <div className="prodedu__body">
+        <p className="prodedu__intro">
+          Your InsureShield Shipping Insurance policy protects eligible shipments. Renew to keep
+          coverage active, or cancel your policy at any time.
+        </p>
+
+        <section className="ppmanage">
+          <p className="ppmanage__group">What you're paying</p>
+          <div className="ppmanage-bill">
+            <span className="ppmanage-bill__amount">
+              $25
+              <span className="ppmanage-bill__per">/mo</span>
+            </span>
+            <span className="ppmanage-bill__note">
+              Billed monthly to {defaultCard.label} &bull;&bull;&bull;&bull; {defaultCard.last4}
+            </span>
+          </div>
+        </section>
+
+        <section className="ppmanage">
+          <p className="ppmanage__group">Policy</p>
+          <div className="ppmanage-row">
+            <div className="ppmanage-row__text">
+              <p className="ppmanage-row__title">InsureShield Connect</p>
+              <p className="ppmanage-row__blurb">Renews Aug 31, 2026</p>
+            </div>
+            <span className="profile-badge">Active</span>
+          </div>
+        </section>
+      </div>
+
+      <div className="prodedu__footer prodedu__footer--split">
+        <button type="button" className="prodedu__footer-danger" onClick={onCancel}>
+          Cancel policy
+        </button>
+        <button type="button" className="prodedu__footer-primary" onClick={onRenew}>
+          Renew policy
+          <ArrowRightAltIcon size={18} />
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+function CommerceShieldManageDrawer({
+  onCancel,
+  onConfigure,
+  onClose,
+}: {
+  onCancel: () => void;
+  onConfigure: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const defaultCard = paymentMethods.find((m) => m.isDefault) ?? paymentMethods[0];
+
+  return (
+    <aside className="prodedu" role="region" aria-label="Manage CommerceShield">
+      <div className="prodedu__head">
+        <div className="prodedu__titles">
+          <p className="prodedu__title">Manage CommerceShield</p>
+        </div>
+        <button className="icon-btn prodedu__close" aria-label="Close" onClick={onClose}>
+          <CloseIcon size={20} />
+        </button>
+      </div>
+
+      <div className="prodedu__body">
+        <p className="prodedu__intro">
+          CommerceShield scores every order for fraud in real time and adds coverage to your
+          Commerce Hub orders. Adjust your settings in LynkUp, or cancel anytime.
+        </p>
+
+        <section className="ppmanage">
+          <p className="ppmanage__group">What you're paying</p>
+          <div className="ppmanage-bill">
+            <span className="ppmanage-bill__amount">
+              $0.30
+              <span className="ppmanage-bill__per">/order</span>
+            </span>
+            <span className="ppmanage-bill__note">
+              Pay as you go &mdash; billed monthly to {defaultCard.label} &bull;&bull;&bull;&bull; {defaultCard.last4}
+            </span>
+          </div>
+        </section>
+
+        <section className="ppmanage">
+          <p className="ppmanage__group">Subscription</p>
+          <div className="ppmanage-row">
+            <div className="ppmanage-row__text">
+              <p className="ppmanage-row__title">CommerceShield</p>
+              <p className="ppmanage-row__blurb">Order scoring &amp; chargeback protection</p>
+            </div>
+            <div className="ppmanage-row__actions">
+              <button
+                type="button"
+                className="ppmanage-row__link"
+                onClick={() => {
+                  onClose();
+                  onConfigure();
+                }}
+              >
+                Configure
+              </button>
+              <button
+                type="button"
+                className="ppmanage-row__link ppmanage-row__link--danger"
+                onClick={onCancel}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div className="prodedu__footer">
+        <button type="button" className="prodedu__footer-ghost" onClick={onClose}>
+          Close
+        </button>
+        <button
+          type="button"
+          className="prodedu__footer-primary"
+          onClick={() => {
+            onClose();
+            onConfigure();
+          }}
+        >
+          Manage in Integrate
+          <ArrowRightAltIcon size={18} />
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+function ProductsTab({
+  onDrawerChange,
+  postPurchasePurchased,
+  postPurchaseSubs,
+  commerceShieldPurchased,
+  onConfigureInLynkUp,
+  onConfigureCommerceShieldInLynkUp,
+  onConfigureCapability,
+  onCancelAddon,
+  onCancelCommerceShield,
+  onToast,
+}: {
+  onDrawerChange: (open: boolean) => void;
+  postPurchasePurchased: boolean;
+  postPurchaseSubs: Record<CapKey, boolean>;
+  commerceShieldPurchased: boolean;
+  onConfigureInLynkUp: () => void;
+  onConfigureCommerceShieldInLynkUp: () => void;
+  onConfigureCapability: (k: CapKey) => void;
+  onCancelAddon: (k: CapKey) => void;
+  onCancelCommerceShield: () => void;
+  onToast: (msg: string) => void;
+}) {
+  const [active, setActive] = useState<Product | null>(null);
+  const [managing, setManaging] = useState(false);
+  const [managingInsure, setManagingInsure] = useState(false);
+  const [managingCs, setManagingCs] = useState(false);
+  const activeProductIds: ProductId[] = [
+    "insureshield-shipping",
+    ...(commerceShieldPurchased ? (["commerceshield"] as ProductId[]) : []),
+    ...(postPurchasePurchased ? (["post-purchase"] as ProductId[]) : []),
+  ];
+  const activeProducts = products.filter((p) => activeProductIds.includes(p.id));
+  const availableProducts = products.filter((p) => !activeProductIds.includes(p.id));
+
+  const anyDrawer = !!active || managing || managingInsure || managingCs;
+
+  useEffect(() => {
+    onDrawerChange(anyDrawer);
+    return () => onDrawerChange(false);
+  }, [anyDrawer, onDrawerChange]);
+
+  const closeAll = () => {
+    setActive(null);
+    setManaging(false);
+    setManagingInsure(false);
+    setManagingCs(false);
+  };
+
+  const openManage = (p: Product) => {
+    closeAll();
+    if (p.id === "post-purchase") setManaging(true);
+    else if (p.id === "insureshield-shipping") setManagingInsure(true);
+    else if (p.id === "commerceshield") setManagingCs(true);
+    else setActive(p);
+  };
+
+  return (
+    <div className={`profile-products${anyDrawer ? " profile-products--open" : ""}`}>
+      <div className="profile-products__main">
+        <section className="profile-products__section">
+          <h2 className="profile-products__title">Active Products</h2>
+          <div className="profile-products__grid">
+            {activeProducts.map((p) => (
+              <article className="profile-product" key={p.id}>
+                <div className="profile-product__media">
+                  <img className="profile-product__image" src={p.image} alt={`${p.name} logo`} />
+                </div>
+                <h3 className="profile-product__name">{p.name}</h3>
+                <p className="profile-product__desc">{p.desc}</p>
+                <button
+                  className="profile-product__cta profile-product__cta--secondary"
+                  type="button"
+                  onClick={() => openManage(p)}
+                >
+                  Manage
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="profile-products__section">
+          <h2 className="profile-products__title">Available Products</h2>
+          <div className="profile-products__grid">
+            {availableProducts.map((p) => (
+              <article className="profile-product" key={p.id}>
+                <div className="profile-product__media">
+                  <img className="profile-product__image" src={p.image} alt={`${p.name} logo`} />
+                </div>
+                <h3 className="profile-product__name">{p.name}</h3>
+                <p className="profile-product__desc">{p.desc}</p>
+                <button className="profile-product__cta" type="button" onClick={() => setActive(p)}>
+                  Learn More
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+      {active && (
+        <ProductEducationDrawer
+          product={active}
+          postPurchasePurchased={postPurchasePurchased}
+          commerceShieldPurchased={commerceShieldPurchased}
+          onConfigureInLynkUp={onConfigureInLynkUp}
+          onConfigureCommerceShieldInLynkUp={onConfigureCommerceShieldInLynkUp}
+          onClose={() => setActive(null)}
+        />
+      )}
+      {managing && (
+        <ManageSubscriptionDrawer
+          subs={postPurchaseSubs}
+          onConfigureCapability={onConfigureCapability}
+          onConfigureInLynkUp={onConfigureInLynkUp}
+          onCancelAddon={(k) => {
+            onCancelAddon(k);
+            onToast(`${postPurchaseCatalog.find((f) => f.key === k)?.title ?? "Add-on"} canceled.`);
+          }}
+          onClose={() => setManaging(false)}
+        />
+      )}
+      {managingInsure && (
+        <InsureShieldManageDrawer
+          onRenew={() => {
+            setManagingInsure(false);
+            onToast("InsureShield policy renewed.");
+          }}
+          onCancel={() => {
+            setManagingInsure(false);
+            onToast("InsureShield policy canceled.");
+          }}
+          onClose={() => setManagingInsure(false)}
+        />
+      )}
+      {managingCs && (
+        <CommerceShieldManageDrawer
+          onConfigure={onConfigureCommerceShieldInLynkUp}
+          onCancel={() => {
+            setManagingCs(false);
+            onCancelCommerceShield();
+            onToast("CommerceShield canceled.");
+          }}
+          onClose={() => setManagingCs(false)}
+        />
+      )}
     </div>
   );
 }
@@ -552,27 +1147,50 @@ function PlaceholderTab({ label }: { label: string }) {
   );
 }
 
-export default function Profile() {
+export default function Profile({
+  postPurchasePurchased,
+  postPurchaseSubs,
+  commerceShieldPurchased,
+  onConfigureInLynkUp,
+  onConfigureCommerceShieldInLynkUp,
+  onConfigureCapability,
+  onCancelAddon,
+  onCancelCommerceShield,
+  onBack,
+}: {
+  postPurchasePurchased: boolean;
+  postPurchaseSubs: Record<CapKey, boolean>;
+  commerceShieldPurchased: boolean;
+  onConfigureInLynkUp: () => void;
+  onConfigureCommerceShieldInLynkUp: () => void;
+  onConfigureCapability: (k: CapKey) => void;
+  onCancelAddon: (k: CapKey) => void;
+  onCancelCommerceShield: () => void;
+  onBack?: () => void;
+}) {
   const [tab, setTab] = useState<Tab>("settings");
   const [productDrawerOpen, setProductDrawerOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const compact = tab === "products" && productDrawerOpen;
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3600);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   return (
     <main className="profile">
       <div className={`profile-page${compact ? " profile-page--drawer" : ""}`}>
-        <nav className="profile-breadcrumb">
-          <a href="#home" onClick={(e) => e.preventDefault()}>
-            Home
-          </a>
-          <ChevronRight size={14} />
-          <a href="#profile" onClick={(e) => e.preventDefault()}>
-            Profile
-          </a>
-          <ChevronRight size={14} />
-          <span>{tabs.find((t) => t.key === tab)?.label}</span>
-        </nav>
-
-        <h1 className="profile-title">Profile</h1>
+        <div className="profile-title-row">
+          <h1 className="profile-title">Profile</h1>
+          {onBack && (
+            <button type="button" className="profile-back" onClick={onBack}>
+              <ChevronLeft size={16} />
+              Back
+            </button>
+          )}
+        </div>
 
         <div className="profile-tabs">
           {tabs.map((t) => (
@@ -592,14 +1210,32 @@ export default function Profile() {
           ) : tab === "policy" ? (
             <PolicyTab />
           ) : tab === "billing" ? (
-            <BillingTab />
+            <BillingTab postPurchaseActive={postPurchasePurchased} subs={postPurchaseSubs} />
           ) : tab === "products" ? (
-            <ProductsTab onDrawerChange={setProductDrawerOpen} />
+            <ProductsTab
+              onDrawerChange={setProductDrawerOpen}
+              postPurchasePurchased={postPurchasePurchased}
+              postPurchaseSubs={postPurchaseSubs}
+              commerceShieldPurchased={commerceShieldPurchased}
+              onConfigureInLynkUp={onConfigureInLynkUp}
+              onConfigureCommerceShieldInLynkUp={onConfigureCommerceShieldInLynkUp}
+              onConfigureCapability={onConfigureCapability}
+              onCancelAddon={onCancelAddon}
+              onCancelCommerceShield={onCancelCommerceShield}
+              onToast={setToast}
+            />
           ) : (
             <PlaceholderTab label={tabs.find((t) => t.key === tab)?.label ?? ""} />
           )}
         </div>
       </div>
+
+      {toast && (
+        <div className="profile-toast" role="status">
+          <CheckCircleIcon size={18} />
+          {toast}
+        </div>
+      )}
     </main>
   );
 }

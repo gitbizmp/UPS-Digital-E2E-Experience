@@ -1,7 +1,13 @@
 /* Orders-specific overrides layered on top of Claims.css */
 
 .orders .claims-row {
-  grid-template-columns: 32px minmax(84px, 0.8fr) minmax(78px, 0.8fr) minmax(78px, 0.8fr) minmax(0, 2fr) minmax(56px, 0.5fr) minmax(100px, 0.9fr) 32px;
+  grid-template-columns: 10px 32px minmax(84px, 0.8fr) minmax(78px, 0.8fr) minmax(78px, 0.8fr) minmax(0, 2fr) minmax(56px, 0.5fr) minmax(100px, 0.9fr) 32px;
+  min-width: max-content;
+}
+
+/* Risk Intelligence inactive: no coverage badge column, no score column */
+.orders .claims-table--no-risk .claims-row {
+  grid-template-columns: 10px minmax(84px, 0.8fr) minmax(78px, 0.8fr) minmax(78px, 0.8fr) minmax(0, 2fr) minmax(100px, 0.9fr) 32px;
 }
 
 .orders .claim-detail {
@@ -49,7 +55,13 @@
   flex-shrink: 0;
   border-radius: 8px;
   background: var(--surface-container-low);
-  border: 1px solid var(--outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .orders-item__body {
@@ -165,7 +177,7 @@
 .faclaim {
   flex-shrink: 0;
   margin-left: 24px;
-  width: 360px;
+  width: 420px;
   max-width: calc(100vw - 48px);
   display: flex;
   flex-direction: column;
@@ -696,7 +708,6 @@
   align-items: center;
   gap: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--gray-100, #edeef1);
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
@@ -705,6 +716,14 @@
 
 .faclaim__sum-head svg {
   color: var(--ups-blue);
+}
+
+.faclaim__sum-head svg [stroke],
+.faclaim__sum-head svg path,
+.faclaim__sum-head svg circle,
+.faclaim__sum-head svg rect,
+.faclaim__sum-head svg line {
+  stroke-width: 2.4;
 }
 
 .faclaim__sum-badges {
@@ -756,7 +775,7 @@
   flex-direction: column;
   gap: 2px;
   font-size: 14px;
-  color: var(--text-primary);
+  color: var(--text-gray-350);
 }
 
 .faclaim__sum-text {

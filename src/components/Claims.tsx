@@ -1,6 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, Fragment } from "react";
 import {
-  ShieldCheckIcon,
   MoreVertIcon,
   UnfoldMoreIcon,
   SearchIcon,
@@ -16,7 +15,12 @@ import {
   ChatIcon,
   PhotoIcon,
   SendIcon,
+  ConversionPathIcon,
+  WarningTriangleIcon,
 } from "./icons";
+import isCoverageOn from "../assets/insureshield/is coverage on.png";
+import shipmentMap from "../assets/insureshield/shipment-map.png";
+import { FileAClaimDrawer } from "./Orders";
 import "./Claims.css";
 
 /* ---------------------------------- Data types --------------------------------- */
@@ -38,6 +42,7 @@ type Claim = {
   claimed: string;
   carrier: string;
   status: StatusKind;
+  draftStep?: number;
   detail: {
     depositDate: string;
     claimAmount: string;
@@ -53,6 +58,13 @@ type Claim = {
   };
 };
 
+type ClaimScope = "filed" | "drafts";
+
+type ClaimMessageMeta = {
+  unread: number;
+  lastMessageAt: string;
+};
+
 const statusLabels: Record<StatusKind, string> = {
   paid: "Paid",
   approved: "Approved",
@@ -60,6 +72,8 @@ const statusLabels: Record<StatusKind, string> = {
   denied: "Denied",
   submitted: "Submitted",
 };
+
+const statusOrder: StatusKind[] = ["paid", "approved", "review", "denied", "submitted"];
 
 const address: AddressBlock = {
   name: "D4 MEDIA CORP.",
@@ -69,6 +83,15 @@ const address: AddressBlock = {
   line2: "Atlanta, Nevada 30328",
   country: "United States of America",
 };
+
+const trackingHistory: { label: string; time: string; lost?: boolean }[] = [
+  { label: "Delivery Lost", time: "Dec 21, 11:07 AM EST", lost: true },
+  { label: "Ready for Pickup", time: "Dec 21, 10:58 AM EST" },
+  { label: "Provider Assigned", time: "Dec 21, 10:32 AM EST" },
+  { label: "Assigning Provider", time: "Dec 21, 10:24 AM EST" },
+  { label: "Preparing Order", time: "Dec 21, 10:11 AM EST" },
+  { label: "Order Confirmed", time: "Dec 21, 10:01 AM EST" },
+];
 
 const claims: Claim[] = [
   {
@@ -141,6 +164,7 @@ const claims: Claim[] = [
     claimed: "$1,240.00",
     carrier: "UPS",
     status: "submitted",
+    draftStep: 3,
     detail: {
       depositDate: "—",
       claimAmount: "$1,240.00",
@@ -239,7 +263,168 @@ const claims: Claim[] = [
       documents: ["order.pdf"],
     },
   },
+  {
+    claimNo: "987662",
+    tracking: "1Z765123464",
+    fileDate: "05/12/26",
+    claimed: "$264.00",
+    carrier: "UPS",
+    status: "submitted",
+    draftStep: 1,
+    detail: {
+      depositDate: "—",
+      claimAmount: "$264.00",
+      merchandiseValue: "$264.00",
+      deductible: "$25.00",
+      reason: "Damage",
+      category: "Electronics",
+      destination: "Seattle, WA 98101",
+      recipient: address,
+      contact: address,
+      comments: "",
+      documents: [],
+    },
+  },
+  {
+    claimNo: "987663",
+    tracking: "1Z765123465",
+    fileDate: "05/07/26",
+    claimed: "$78.50",
+    carrier: "FedEx",
+    status: "submitted",
+    draftStep: 5,
+    detail: {
+      depositDate: "—",
+      claimAmount: "$78.50",
+      merchandiseValue: "$78.50",
+      deductible: "$15.00",
+      reason: "Loss",
+      category: "Home Goods",
+      destination: "Austin, TX 78701",
+      recipient: address,
+      contact: address,
+      comments: "Package never scanned as delivered.",
+      documents: ["receipt.xls"],
+    },
+  },
+  {
+    claimNo: "987664",
+    tracking: "1Z765123466",
+    fileDate: "04/22/26",
+    claimed: "$523.75",
+    carrier: "UPS",
+    status: "paid",
+    detail: {
+      depositDate: "May 8, 2026",
+      claimAmount: "$523.75",
+      merchandiseValue: "$523.75",
+      deductible: "$25.00",
+      reason: "Damage",
+      category: "Electronics",
+      destination: "Phoenix, AZ 85004",
+      recipient: address,
+      contact: address,
+      comments: "Screen shattered during transit; unit non-functional.",
+      documents: ["damage-photos.zip", "receipt.xls"],
+    },
+  },
+  {
+    claimNo: "987665",
+    tracking: "1Z765123467",
+    fileDate: "04/18/26",
+    claimed: "$94.20",
+    carrier: "USPS",
+    status: "review",
+    detail: {
+      depositDate: "—",
+      claimAmount: "$94.20",
+      merchandiseValue: "$94.20",
+      deductible: "$15.00",
+      reason: "Loss",
+      category: "Apparel",
+      destination: "Nashville, TN 37201",
+      recipient: address,
+      contact: address,
+      comments: "Carrier investigation in progress.",
+      documents: ["invoice.pdf"],
+    },
+  },
+  {
+    claimNo: "987666",
+    tracking: "1Z765123468",
+    fileDate: "04/15/26",
+    claimed: "$1,875.00",
+    carrier: "UPS",
+    status: "approved",
+    detail: {
+      depositDate: "—",
+      claimAmount: "$1,875.00",
+      merchandiseValue: "$1,875.00",
+      deductible: "$50.00",
+      reason: "Theft",
+      category: "Jewelry",
+      destination: "Atlanta, GA 30303",
+      recipient: address,
+      contact: address,
+      comments: "High-value package stolen from doorstep after delivery.",
+      documents: ["police-report.pdf", "photos.zip"],
+    },
+  },
+  {
+    claimNo: "987667",
+    tracking: "1Z765123469",
+    fileDate: "04/11/26",
+    claimed: "$63.30",
+    carrier: "FedEx",
+    status: "denied",
+    detail: {
+      depositDate: "—",
+      claimAmount: "$63.30",
+      merchandiseValue: "$63.30",
+      deductible: "$15.00",
+      reason: "Damage",
+      category: "Home Goods",
+      destination: "San Diego, CA 92101",
+      recipient: address,
+      contact: address,
+      comments: "Insufficient evidence of carrier-caused damage.",
+      documents: [],
+    },
+  },
+  {
+    claimNo: "987668",
+    tracking: "1Z765123470",
+    fileDate: "05/10/26",
+    claimed: "$412.00",
+    carrier: "UPS",
+    status: "submitted",
+    draftStep: 2,
+    detail: {
+      depositDate: "—",
+      claimAmount: "$412.00",
+      merchandiseValue: "$412.00",
+      deductible: "$25.00",
+      reason: "Loss",
+      category: "Electronics",
+      destination: "Minneapolis, MN 55401",
+      recipient: address,
+      contact: address,
+      comments: "",
+      documents: [],
+    },
+  },
 ];
+
+const initialClaimMessages: Record<string, ClaimMessageMeta> = {
+  "987654": { unread: 0, lastMessageAt: "Today 10:12 AM" },
+  "987655": { unread: 0, lastMessageAt: "Yesterday 4:22 PM" },
+  "987656": { unread: 2, lastMessageAt: "Today 9:18 AM" },
+  "987657": { unread: 1, lastMessageAt: "Today 8:41 AM" },
+  "987658": { unread: 0, lastMessageAt: "Jul 18 2:07 PM" },
+  "987659": { unread: 0, lastMessageAt: "Jul 17 11:42 AM" },
+  "987660": { unread: 3, lastMessageAt: "Today 11:03 AM" },
+  "987661": { unread: 1, lastMessageAt: "Yesterday 6:05 PM" },
+};
 
 /* --------------------------------- Stat cards ---------------------------------- */
 type Stat = { label: string; value: string; delta: string; up: boolean };
@@ -325,15 +510,28 @@ function StatCards() {
 const columns = ["Claim No.", "File Date", "Claimed ($)", "Status"];
 
 function ClaimsTable({
-  selected,
+  rows,
+  selectedClaimNo,
+  unreadByClaim,
   onSelect,
 }: {
-  selected: number;
-  onSelect: (i: number) => void;
+  rows: Claim[];
+  selectedClaimNo: string;
+  unreadByClaim: Record<string, ClaimMessageMeta>;
+  onSelect: (claimNo: string) => void;
 }) {
+  if (!rows.length) {
+    return (
+      <div className="claims-empty" role="status">
+        No claims match this view.
+      </div>
+    );
+  }
+
   return (
     <div className="claims-table" role="table">
       <div className="claims-row claims-row--head" role="row">
+        <span className="claims-cell claims-cell--dot" />
         <span className="claims-cell claims-cell--shield" />
         {columns.map((c) => (
           <span className="claims-cell claims-cell--head" role="columnheader" key={c}>
@@ -344,24 +542,33 @@ function ClaimsTable({
         <span className="claims-cell claims-cell--more" />
       </div>
 
-      {claims.map((claim, i) => (
+      {rows.map((claim) => {
+        const unread = unreadByClaim[claim.claimNo]?.unread ?? 0;
+        return (
         <div
-          className={`claims-row claims-row--data${i === selected ? " is-selected" : ""}`}
+          className={`claims-row claims-row--data${claim.claimNo === selectedClaimNo ? " is-selected" : ""}${unread > 0 ? " has-unread" : ""}`}
           role="row"
           key={claim.claimNo}
-          onClick={() => onSelect(i)}
+          onClick={() => onSelect(claim.claimNo)}
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              onSelect(i);
+              onSelect(claim.claimNo);
             }
           }}
         >
-          <span className="claims-cell claims-cell--shield">
-            <ShieldCheckIcon size={20} className="claims-shield" />
+          <span className="claims-cell claims-cell--dot">
+            {unread > 0 && <span className="claims-unread-dot" aria-hidden />}
           </span>
-          <span className="claims-cell claims-cell--strong">{claim.claimNo}</span>
+          <span className="claims-cell claims-cell--shield">
+            <img src={isCoverageOn} alt="Covered" className="coverage-badge" />
+          </span>
+          <span className="claims-cell claims-cell--strong">
+            <span className="claims-claimno-wrap">
+              <span>{claim.claimNo}</span>
+            </span>
+          </span>
           <span className="claims-cell">{claim.fileDate}</span>
           <span className="claims-cell">{claim.claimed}</span>
           <span className="claims-cell claims-cell--status">
@@ -379,7 +586,8 @@ function ClaimsTable({
             </button>
           </span>
         </div>
-      ))}
+      );
+      })}
     </div>
   );
 }
@@ -462,6 +670,29 @@ const conversation: ChatMessage[] = [
 
 const quickReplies = ["Nope, that's all. Thank you!", "I still need help."];
 
+// The single adjuster assigned to this claim — surfaced once at the top of the thread.
+const adjuster = conversation.find((m) => m.from === "adjuster");
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// Parse the mock "Apr 23 10:56 AM" strings into real Dates so we can group by time.
+function parseTime(s: string): Date {
+  const m = s.match(/^(\w+)\s+(\d+)\s+(\d+):(\d+)\s+(AM|PM)$/);
+  if (!m) return new Date();
+  const [, mon, day, hh, mm, ap] = m;
+  let h = parseInt(hh, 10) % 12;
+  if (ap === "PM") h += 12;
+  return new Date(2024, MONTHS.indexOf(mon), parseInt(day, 10), h, parseInt(mm, 10));
+}
+
+// iMessage-style separator: full date+time when the day changes, time-only for a same-day gap.
+function dividerLabel(cur: Date, showDate: boolean): string {
+  const time = cur.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (!showDate) return time;
+  const date = cur.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return `${date} · ${time}`;
+}
+
 function MessagesTab() {
   const [step, setStep] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -493,38 +724,40 @@ function MessagesTab() {
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [step]);
+  }, [step, awaitingReply]);
 
   return (
     <div className="claim-messages">
-      <div className="claim-messages__header">
-        <p className="claim-messages__subtitle">
-          Leave a message and your adjuster will get back to you within 24 hours.
-        </p>
-      </div>
+      {adjuster && (
+        <div className="claim-messages__adjuster">
+          <span className="claim-messages__adjuster-avatar">{adjuster.name.charAt(0)}</span>
+          <div className="claim-messages__adjuster-meta">
+            <span className="claim-messages__adjuster-name">{adjuster.name}</span>
+            <span className="claim-messages__adjuster-role">Claims Adjuster · Typically replies within 24 hours</span>
+          </div>
+        </div>
+      )}
 
       <div className="claim-messages__list" ref={listRef}>
-        {visible.map((m, i) => (
-          <div className="chat-bubble" key={i}>
-            <div className="chat-bubble__head">
-              <span className={`chat-bubble__avatar chat-bubble__avatar--${m.from}`}>
-                {m.name.charAt(0)}
-              </span>
-              <div className="chat-bubble__meta">
-                <span className="chat-bubble__name">
-                  {m.name}
-                  {m.role && <span className="chat-bubble__role">{m.role}</span>}
-                </span>
-                <span className="chat-bubble__time">{m.time}</span>
+        {visible.map((m, i) => {
+          const cur = parseTime(m.time);
+          const prev = i > 0 ? parseTime(visible[i - 1].time) : null;
+          const gapMin = prev ? (cur.getTime() - prev.getTime()) / 60000 : Infinity;
+          const newDay = !prev || cur.toDateString() !== prev.toDateString();
+          const showDivider = i === 0 || newDay || gapMin >= 30;
+          return (
+            <Fragment key={i}>
+              {showDivider && <div className="chat-time">{dividerLabel(cur, newDay)}</div>}
+              <div className={`chat-row chat-row--${m.from}`}>
+                <div className="chat-msg">{m.text}</div>
               </div>
-            </div>
-            <p className="chat-bubble__text">{m.text}</p>
-          </div>
-        ))}
+            </Fragment>
+          );
+        })}
 
         {awaitingReply && (
-          <p className="claim-messages__note">
-            Thank you for your message. Your adjuster will respond as soon as possible.
+          <p className="claim-messages__status">
+            Message sent. Your adjuster will reply here when they review your claim.
           </p>
         )}
 
@@ -552,7 +785,7 @@ function MessagesTab() {
           if (isUserTurn) advance();
         }}
       >
-        <input type="text" placeholder="Message your adjuster..." />
+        <input type="text" placeholder="Write a message..." />
         <button
           type="submit"
           className="claim-messages__send"
@@ -566,7 +799,15 @@ function MessagesTab() {
   );
 }
 
-function ClaimDetail({ claim }: { claim: Claim }) {
+function ClaimDetail({
+  claim,
+  unreadCount,
+  onOpenMessages,
+}: {
+  claim: Claim;
+  unreadCount: number;
+  onOpenMessages: (claimNo: string) => void;
+}) {
   const d = claim.detail;
   const [tab, setTab] = useState<"detail" | "shipment" | "messages">("detail");
 
@@ -587,9 +828,13 @@ function ClaimDetail({ claim }: { claim: Claim }) {
         </button>
         <button
           className={`claim-tab${tab === "messages" ? " claim-tab--active" : ""}`}
-          onClick={() => setTab("messages")}
+          onClick={() => {
+            setTab("messages");
+            onOpenMessages(claim.claimNo);
+          }}
         >
           Messages
+          {unreadCount > 0 && <span className="claim-tab__badge">{unreadCount}</span>}
         </button>
       </div>
 
@@ -597,9 +842,70 @@ function ClaimDetail({ claim }: { claim: Claim }) {
         <MessagesTab />
       ) : tab === "shipment" ? (
         <div className="claim-detail__body">
-          <p className="detail-comment detail-comment--muted">
-            Shipment details are not available for this claim yet.
-          </p>
+          <section className="detail-section">
+            <div className="detail-section__head">
+              <AssignmentIcon size={16} />
+              <span>Shipment Summary</span>
+            </div>
+            <div className="detail-kvs">
+              <KeyValue label="Shipment Date" value="Feb 22, 2026" />
+              <KeyValue label="Shipping Cost" value="$9.50" />
+              <KeyValue label="Carrier" value="UPS Ground" />
+              <KeyValue label="Tracking No." value="1Z999AA10123456784" />
+              <KeyValue label="UPS Account No." value="67890123" />
+              <div className="detail-kv">
+                <span className="detail-kv__key">Sender</span>
+                <span className="detail-kv__val">
+                  D4 Media Corp
+                  <br />
+                  Atlanta, Nevada
+                  <br />
+                  United States of America
+                </span>
+              </div>
+              <div className="detail-kv">
+                <span className="detail-kv__key">Recipient</span>
+                <span className="detail-kv__val">
+                  SOUTH END G &amp; PAWN LLC
+                  <br />
+                  Atlanta, Tennessee
+                  <br />
+                  United States of America
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section className="detail-section">
+            <div className="detail-section__head">
+              <ConversionPathIcon size={16} />
+              <span>Tracking History</span>
+            </div>
+            <ol className="track-history">
+              {trackingHistory.map((t, i) => (
+                <li className="track-step" key={t.label}>
+                  <div className="track-step__rail">
+                    {t.lost ? (
+                      <WarningTriangleIcon size={16} className="track-step__lost" />
+                    ) : (
+                      <span className="track-step__dot" aria-hidden />
+                    )}
+                    {i < trackingHistory.length - 1 && (
+                      <span className="track-step__line" aria-hidden />
+                    )}
+                  </div>
+                  <div className="track-step__body">
+                    <p className="track-step__label">{t.label}</p>
+                    <p className="track-step__time">{t.time}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <div className="track-map">
+            <img src={shipmentMap} alt="Shipment route map" />
+          </div>
         </div>
       ) : (
         <div className="claim-detail__body">
@@ -672,9 +978,94 @@ function ClaimDetail({ claim }: { claim: Claim }) {
 }
 
 /* --------------------------------- Claims page --------------------------------- */
-export default function Claims() {
-  const [selected, setSelected] = useState(0);
-  const [scope, setScope] = useState<"all" | "open">("all");
+export default function Claims({
+  onUnreadCountChange,
+}: {
+  onUnreadCountChange?: (count: number) => void;
+}) {
+  const [scope, setScope] = useState<ClaimScope>("filed");
+  const [draftClaim, setDraftClaim] = useState<Claim | null>(null);
+  const [unreadByClaim, setUnreadByClaim] = useState<Record<string, ClaimMessageMeta>>(
+    initialClaimMessages,
+  );
+
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<Set<StatusKind>>(new Set());
+  const [carrierFilter, setCarrierFilter] = useState<Set<string>>(new Set());
+  const [messagesOnly, setMessagesOnly] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [filterOpen]);
+
+  const carriers = Array.from(new Set(claims.map((c) => c.carrier)));
+
+  const toggleStatus = (s: StatusKind) =>
+    setStatusFilter((prev) => {
+      const next = new Set(prev);
+      next.has(s) ? next.delete(s) : next.add(s);
+      return next;
+    });
+
+  const toggleCarrier = (c: string) =>
+    setCarrierFilter((prev) => {
+      const next = new Set(prev);
+      next.has(c) ? next.delete(c) : next.add(c);
+      return next;
+    });
+
+  const clearFilters = () => {
+    setStatusFilter(new Set());
+    setCarrierFilter(new Set());
+    setMessagesOnly(false);
+  };
+
+  const activeFilterCount = statusFilter.size + carrierFilter.size + (messagesOnly ? 1 : 0);
+
+  const isDraft = (claim: Claim) => claim.status === "submitted";
+
+  const rows = claims.filter((claim) => {
+    const inScope = scope === "drafts" ? isDraft(claim) : !isDraft(claim);
+    if (!inScope) return false;
+    if (statusFilter.size && !statusFilter.has(claim.status)) return false;
+    if (carrierFilter.size && !carrierFilter.has(claim.carrier)) return false;
+    if (messagesOnly && (unreadByClaim[claim.claimNo]?.unread ?? 0) === 0) return false;
+    return true;
+  });
+
+  const [selectedClaimNo, setSelectedClaimNo] = useState(claims[0]?.claimNo ?? "");
+
+  useEffect(() => {
+    if (!rows.length) return;
+    if (!rows.some((c) => c.claimNo === selectedClaimNo)) {
+      setSelectedClaimNo(rows[0].claimNo);
+    }
+  }, [rows, selectedClaimNo]);
+
+  const selectedClaim = rows.find((c) => c.claimNo === selectedClaimNo) ?? rows[0] ?? claims[0];
+  const needsReplyCount = Object.values(unreadByClaim).reduce((sum, m) => sum + m.unread, 0);
+
+  useEffect(() => {
+    onUnreadCountChange?.(needsReplyCount);
+  }, [needsReplyCount, onUnreadCountChange]);
+
+  const markClaimMessagesRead = (claimNo: string) => {
+    setUnreadByClaim((prev) => {
+      if (!prev[claimNo] || prev[claimNo].unread === 0) return prev;
+      return {
+        ...prev,
+        [claimNo]: { ...prev[claimNo], unread: 0 },
+      };
+    });
+  };
 
   return (
     <main className="claims">
@@ -697,14 +1088,17 @@ export default function Claims() {
               <h1 className="claims-title">Claims</h1>
               <div className="claims-scope">
                 <button
-                  className={`scope-btn${scope === "all" ? " is-active" : ""}`}
-                  onClick={() => setScope("all")}
+                  className={`scope-btn${scope === "filed" ? " is-active" : ""}`}
+                  onClick={() => {
+                    setScope("filed");
+                    setDraftClaim(null);
+                  }}
                 >
-                  Filed Claims
+                  Filed
                 </button>
                 <button
-                  className={`scope-btn${scope === "open" ? " is-active" : ""}`}
-                  onClick={() => setScope("open")}
+                  className={`scope-btn${scope === "drafts" ? " is-active" : ""}`}
+                  onClick={() => setScope("drafts")}
                 >
                   Drafts
                 </button>
@@ -719,10 +1113,69 @@ export default function Claims() {
                 <input type="text" placeholder="Search" />
               </label>
               <div className="claims-toolbar__actions">
-                <button className="tool-btn">
-                  <FilterIcon size={16} />
-                  Filter
-                </button>
+                <div className="claims-filter" ref={filterRef}>
+                  <button
+                    className={`tool-btn${activeFilterCount > 0 ? " tool-btn--active" : ""}`}
+                    onClick={() => setFilterOpen((o) => !o)}
+                    aria-expanded={filterOpen}
+                  >
+                    <FilterIcon size={16} />
+                    Filter
+                    {activeFilterCount > 0 && (
+                      <span className="tool-btn__count">{activeFilterCount}</span>
+                    )}
+                  </button>
+                  {filterOpen && (
+                    <div className="filter-pop" role="dialog" aria-label="Filter claims">
+                      <div className="filter-pop__group">
+                        <p className="filter-pop__title">Status</p>
+                        {statusOrder.map((s) => (
+                          <label className="filter-pop__opt" key={s}>
+                            <input
+                              type="checkbox"
+                              checked={statusFilter.has(s)}
+                              onChange={() => toggleStatus(s)}
+                            />
+                            <span>{statusLabels[s]}</span>
+                          </label>
+                        ))}
+                      </div>
+                      <div className="filter-pop__group">
+                        <p className="filter-pop__title">Carrier</p>
+                        {carriers.map((c) => (
+                          <label className="filter-pop__opt" key={c}>
+                            <input
+                              type="checkbox"
+                              checked={carrierFilter.has(c)}
+                              onChange={() => toggleCarrier(c)}
+                            />
+                            <span>{c}</span>
+                          </label>
+                        ))}
+                      </div>
+                      <div className="filter-pop__group">
+                        <p className="filter-pop__title">Messages</p>
+                        <label className="filter-pop__opt">
+                          <input
+                            type="checkbox"
+                            checked={messagesOnly}
+                            onChange={() => setMessagesOnly((v) => !v)}
+                          />
+                          <span>Claims with messages</span>
+                        </label>
+                      </div>
+                      <div className="filter-pop__footer">
+                        <button
+                          className="filter-pop__clear"
+                          onClick={clearFilters}
+                          disabled={activeFilterCount === 0}
+                        >
+                          Clear all
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
                 <button className="tool-btn">
                   <DownloadIcon size={16} />
                   Export
@@ -731,11 +1184,37 @@ export default function Claims() {
             </div>
           </div>
 
-          <ClaimsTable selected={selected} onSelect={setSelected} />
+          <ClaimsTable
+            rows={rows}
+            selectedClaimNo={selectedClaim?.claimNo ?? ""}
+            unreadByClaim={unreadByClaim}
+            onSelect={(claimNo) => {
+              if (scope === "drafts") {
+                const draft = rows.find((c) => c.claimNo === claimNo);
+                if (draft) setDraftClaim(draft);
+              } else {
+                setSelectedClaimNo(claimNo);
+              }
+            }}
+          />
         </div>
 
-        <ClaimDetail claim={claims[selected]} />
+        {scope !== "drafts" && selectedClaim && (
+          <ClaimDetail
+            claim={selectedClaim}
+            unreadCount={unreadByClaim[selectedClaim.claimNo]?.unread ?? 0}
+            onOpenMessages={markClaimMessagesRead}
+          />
+        )}
       </div>
+
+      {draftClaim && (
+        <FileAClaimDrawer
+          claimRef={draftClaim.claimNo}
+          initialStep={draftClaim.draftStep ?? 1}
+          onClose={() => setDraftClaim(null)}
+        />
+      )}
     </main>
   );
 }

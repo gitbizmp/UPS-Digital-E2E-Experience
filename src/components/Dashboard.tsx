@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
-  CheckIcon,
   TrendingUpIcon,
   CallMadeIcon,
   LightbulbIcon,
@@ -10,8 +9,6 @@ import {
   ArrowRightAltIcon,
   OpenInNewIcon,
 } from "./icons";
-import ConnectStorePanel from "./ConnectStorePanel";
-import InsurancePreferences from "./InsurancePreferences";
 import shopifyImg from "../assets/solutions/shopify.svg";
 import happyReturnsImg from "../assets/solutions/happy-returns.svg";
 import insureShieldImg from "../assets/solutions/insureshield.svg";
@@ -25,123 +22,6 @@ import upsInsuranceShield from "../assets/stats/ups-insurance-shield.png";
 import "./Dashboard.css";
 
 /* ---------------------------------- Page header --------------------------------- */
-function PageHeader() {
-  return (
-    <div className="page-header">
-      <div className="page-header__titles">
-        <h1 className="page-header__title">Dashboard</h1>
-        <p className="page-header__subtitle">Here’s your operations summary.</p>
-      </div>
-      <div className="page-header__aside">
-        <button className="range-select">
-          Monthly
-          <ChevronDown size={18} />
-        </button>
-        <p className="page-header__range">(March 16, 2026–April 16, 2026)</p>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------- Onboarding card ------------------------------- */
-type OnboardingTask = {
-  id: string;
-  title: string;
-  desc: string;
-  cta: string;
-  status: "complete" | "active" | "pending";
-};
-
-const onboardingTasks: OnboardingTask[] = [
-  {
-    id: "ecommerce",
-    title: "Connect e-Commerce",
-    desc: "Connect orders from your e-commerce and sales channels platforms.",
-    cta: "Connect",
-    status: "active",
-  },
-  {
-    id: "insurance",
-    title: "Insurance Preferences",
-    desc: "Configure your insurance preferences for coverage to activate your policy.",
-    cta: "Choose Preferences",
-    status: "pending",
-  },
-];
-
-function TaskDot({ status }: { status: OnboardingTask["status"] }) {
-  if (status === "complete") {
-    return (
-      <span className="task-dot task-dot--done" aria-hidden>
-        <CheckIcon size={11} />
-      </span>
-    );
-  }
-  return <span className="task-dot task-dot--pending" aria-hidden />;
-}
-
-function OnboardingCard({
-  statuses,
-  onConnect,
-  onInsurance,
-}: {
-  statuses: Record<string, OnboardingTask["status"]>;
-  onConnect: () => void;
-  onInsurance: () => void;
-}) {
-  const tasks = onboardingTasks.map((t) => ({ ...t, status: statuses[t.id] ?? t.status }));
-  const done = tasks.filter((t) => t.status === "complete").length;
-
-  const handlers: Record<string, () => void> = {
-    ecommerce: onConnect,
-    insurance: onInsurance,
-  };
-
-  return (
-    <section className="onboarding">
-      <p className="onboarding__lead">
-        Welcome, Alex! Here’s what we recommend you do next to get the most from your experience.
-      </p>
-
-      <div className="onboarding__panel">
-        <div className="onboarding__progress">
-          <span className="onboarding__radio" />
-          <span>
-            {done} of {tasks.length} tasks complete
-          </span>
-        </div>
-
-        <p className="onboarding__section">Complete Setup</p>
-
-        <div className="onboarding__tasks">
-          {tasks.map((task) =>
-            task.status === "active" ? (
-              <div className="onboarding__task" key={task.id}>
-                <div className="onboarding__task-body">
-                  <div className="onboarding__task-head">
-                    <TaskDot status={task.status} />
-                    <span className="onboarding__task-title">{task.title}</span>
-                  </div>
-                  <p className="onboarding__task-desc">{task.desc}</p>
-                </div>
-                <button className="btn btn--outline btn--sm" onClick={handlers[task.id]}>
-                  {task.cta}
-                  <ChevronRight size={14} />
-                </button>
-              </div>
-            ) : (
-              <div className="onboarding__step" key={task.id}>
-                <TaskDot status={task.status} />
-                <span className="onboarding__task-title">{task.title}</span>
-              </div>
-            ),
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ------------------------------- Operations summary ----------------------------- */
 const metrics = [
   { label: "Total shipments", value: "2,000", link: true },
@@ -343,7 +223,16 @@ function DashboardAnalytics() {
 
   return (
     <section className="analytics">
-      <h2 className="analytics__title">Analytics</h2>
+      <div className="analytics__header">
+        <h2 className="analytics__title">Operations Summary</h2>
+        <div className="analytics__range">
+          <p className="page-header__range">(March 16, 2026–April 16, 2026)</p>
+          <button className="range-select">
+            Monthly
+            <ChevronDown size={18} />
+          </button>
+        </div>
+      </div>
       <div className="tab-group">
         <button
           className={`tab${tab === "tracking" ? " tab--active" : ""}`}
@@ -544,7 +433,8 @@ function RightRail() {
           <span>To-Do</span>
         </div>
         <p className="rail-todo__empty">
-          Once you <a href="#setup">set up post-purchase</a>, you can see your customer resolution tasks here.
+          Once you <a href="#post-purchase">set up post-purchase</a>, you can see your customer
+          resolution tasks here.
         </p>
       </div>
     </aside>
@@ -552,42 +442,15 @@ function RightRail() {
 }
 
 export default function Dashboard() {
-  const [panel, setPanel] = useState<null | "connect" | "insurance">(null);
-  const [ecommerceDone, setEcommerceDone] = useState(false);
-  const [insuranceDone, setInsuranceDone] = useState(false);
-
-  const taskStatuses: Record<string, OnboardingTask["status"]> = {
-    ecommerce: ecommerceDone ? "complete" : "active",
-    insurance: insuranceDone ? "complete" : ecommerceDone ? "active" : "pending",
-  };
-
   return (
     <main className="dashboard">
-      <div className={`dashboard__body ${panel ? "dashboard__body--compact" : ""}`}>
+      <div className="dashboard__body">
         <div className="dashboard__main">
-          <PageHeader />
-          {!insuranceDone && (
-            <OnboardingCard
-              statuses={taskStatuses}
-              onConnect={() => setPanel("connect")}
-              onInsurance={() => setPanel("insurance")}
-            />
-          )}
           <OperationsSummary />
           <DashboardAnalytics />
           <ExploreSolutions />
         </div>
         <RightRail />
-        <ConnectStorePanel
-          open={panel === "connect"}
-          onClose={() => setPanel(null)}
-          onComplete={() => setEcommerceDone(true)}
-        />
-        <InsurancePreferences
-          open={panel === "insurance"}
-          onClose={() => setPanel(null)}
-          onComplete={() => setInsuranceDone(true)}
-        />
       </div>
     </main>
   );
